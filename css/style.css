@@ -1,0 +1,316 @@
+/* style.css: the flood dashboard (explore.html).
+   Palette (30 Nov 2026): red #FF0000, green #00FF00, blue #0000FF, yellow #FFFF00, magenta #F304FF,
+   with black, white and greys for text and surfaces.
+   River colours were checked with a colour-blindness validator (30 Nov 2026):
+   Bagmati #000000 and Trishuli #0000FF pass lightness, chroma, CVD separation and contrast. */
+
+:root {
+  --page: #fcf2b8;      /* page background, same as the story's --night */
+  --surface: #FFFFFF;   /* cards and chart surface, same as the story's --night-2 */
+  --ink: #ff0000;       /* text and headings, same as the story's --text */
+  --mark: #000000;      /* chart dots, selected bars and chart labels stay black so they never read as danger red */
+  --muted: #4D4D4D;     /* Muted navy: secondary text, axis labels */
+  --line: #D9D9D9;      /* Line: card borders */
+  --grid: #D9D9D9;      /* one step off the surface: gridlines and axes */
+  --link: #0016ff;      /* links, pressed buttons and the notice bar, same as the story's --accent */
+  --bag: #F304FF;       /* Bagmati mark colour */
+  --tri: #0000FF;       /* Trishuli mark colour */
+  --river: var(--bag);  /* the selected river's colour (main.js sets data-river) */
+  --river-text: #000000;
+  --neutral: #BFBFBF;   /* de-emphasised bars */
+  --night: #000000;     /* behind the 3D scene */
+  /* Risk scale: green normal, yellow warning, red danger, always shown with the risk word */
+  --normal: #00FF00;
+  --high: #FFFF00;
+  --extreme: #FF0000;
+  --risk-low: #FFFFB3;
+  --forecast: rgba(77, 77, 77, 0.09);
+  --radius: 12px;
+  --condensed: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: var(--page);
+}
+:root[data-river="nepal"] { --river: var(--bag); --river-text: #000000; }
+:root[data-river="trishuli"] { --river: var(--tri); --river-text: #0000FF; }
+
+* { box-sizing: border-box; }
+body { margin: 0; line-height: 1.5; }
+p { margin: 0 0 0.75rem; }
+a { color: var(--link); }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 1rem; top: 1rem; z-index: 20; background: #fff; padding: 0.5rem 1rem; display: inline-flex; align-items: center; min-height: 44px; }
+
+.site-header { background: var(--page); border-bottom: 1px solid var(--line); }
+.notice { margin: 0; background: var(--link); color: #FFFFFF; padding: 0.55rem clamp(1rem, 4vw, 2.5rem); font-size: 0.875rem; }
+.notice a { color: #FFFFFF; }
+.notice p { margin: 0; }
+
+/* ---------- Page frame ---------- */
+.dash { max-width: 100%; margin: 0; padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 1rem; }
+.dash-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.25rem 2rem; margin-bottom: 1.5rem; }
+.dash-title { max-width: 46rem; }
+.back { font-size: 0.875rem; margin-bottom: 0.4rem; }
+h1 { font-family: var(--condensed); font-weight: 600; font-size: clamp(2rem, 4vw, 2.8rem); line-height: 1.02; letter-spacing: -0.01em; margin: 0 0 0.5rem; }
+.lede { color: var(--ink); margin: 0; }
+
+/* Filters: one row above everything they scope */
+.filters { display: flex; flex-wrap: wrap; gap: 1rem; }
+.filter { display: grid; gap: 0.3rem; }
+.filter-label { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+.switch { display: inline-flex; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.switch button {
+  font: inherit; font-size: 0.9rem; font-weight: 500; color: var(--muted);
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  min-height: 40px; padding: 0 1rem; border: 0; border-radius: 999px; background: transparent; cursor: pointer;
+}
+.switch button:hover { color: var(--ink); }
+.switch button[aria-pressed="true"] { background: var(--link); color: #fff; }
+.swatch { width: 10px; height: 10px; border-radius: 50%; display: inline-block; box-shadow: 0 0 0 2px var(--surface); }
+.swatch.bag { background: var(--bag); }
+.swatch.tri { background: var(--tri); }
+
+/* ---------- Cards ---------- */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.25rem 1.25rem 1rem; min-width: 0; }
+.card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.5rem 1.5rem; margin-bottom: 0.75rem; }
+.card h2 { font-size: 1.05rem; font-weight: 600; margin: 0 0 0.2rem; }
+.card-sub { font-size: 0.85rem; color: var(--muted); margin: 0; max-width: 52ch; }
+.section-title { font-family: var(--condensed); font-weight: 600; font-size: 1.5rem; margin: 2.25rem 0 0.9rem; }
+
+/* Legend: line keys for lines, rects for bars and areas; text stays in ink */
+.legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; font-size: 0.8rem; color: var(--muted); }
+.legend li { display: inline-flex; align-items: center; gap: 0.4rem; }
+.key { display: inline-block; flex: none; }
+.key-line { width: 18px; height: 0; border-top: 2px solid var(--river); border-radius: 2px; }
+.key-line.bag { border-color: var(--bag); }
+.key-line.tri { border-color: var(--tri); }
+.key-high { width: 18px; border-top: 2px dashed var(--high); }
+.key-extreme { width: 18px; border-top: 2px dashed var(--extreme); }
+.key-forecast { width: 14px; height: 12px; background: rgba(77, 77, 77, 0.16); border-radius: 3px; }
+.key-band { width: 14px; height: 12px; background: var(--river); opacity: 0.18; border-radius: 3px; }
+.key-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--mark); box-shadow: 0 0 0 2px var(--surface); }
+.key-bar { width: 12px; height: 12px; background: var(--neutral); border-radius: 3px 3px 0 0; }
+.key-sel { width: 12px; height: 12px; background: var(--river); border-radius: 3px 3px 0 0; }
+
+/* ---------- KPI tiles ---------- */
+.kpis { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin-bottom: 1rem; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem 0.9rem; min-width: 0; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); margin: 0 0 0.35rem; }
+.kpi-value { font-size: clamp(1.6rem, 2.4vw, 2rem); font-weight: 600; line-height: 1.1; margin: 0 0 0.35rem; letter-spacing: -0.01em; }
+.kpi-value small { font-size: 0.55em; font-weight: 500; color: var(--ink); margin-left: 0.2em; }
+.kpi-delta { font-size: 0.82rem; color: var(--muted); margin: 0; }
+.kpi-delta strong { color: var(--ink); font-weight: 600; }
+.kpi-delta .lvl { font-weight: 600; color: var(--ink); }
+.kpi-delta .lvl::before { margin-right: 0.3em; }
+.lvl.normal::before { content: "\25CF"; color: var(--normal); }
+.lvl.high::before { content: "\25B2"; color: var(--high); }
+.lvl.extreme::before { content: "\25A0"; color: var(--extreme); }
+/* Meter: fill carries severity, track is a lighter step of the same ramp */
+.meter { position: relative; height: 8px; border-radius: 999px; background: var(--risk-low); margin: 0.2rem 0 0.5rem; }
+.meter-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 999px; background: var(--normal); transition: width 0.4s, background-color 0.4s; }
+.meter-fill.high { background: var(--high); }
+.meter-fill.extreme { background: var(--extreme); }
+.meter-tick { position: absolute; left: var(--at); top: -3px; bottom: -3px; width: 2px; background: var(--surface); }
+
+/* ---------- 3D valley + status ---------- */
+.row-main { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr) 380px; margin-bottom: 1rem; }
+.stage-card { padding: 0; overflow: hidden; }
+.stage { position: relative; height: 100%; min-height: 440px; background: var(--night); }
+.stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; }
+.hint { position: absolute; left: 0.75rem; bottom: 0.75rem; margin: 0; font-size: 0.8rem; color: var(--muted); background: rgba(255, 255, 255, 0.92); padding: 0.3rem 0.6rem; border-radius: 6px; }
+.loading { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0, 0, 0, 0.75); color: var(--page); font-weight: 500; }
+.loading[hidden] { display: none; }
+
+.status { background: var(--page); border-left: 6px solid var(--normal); border-radius: 4px 8px 8px 4px; padding: 0.8rem 1rem 0.3rem; }
+.status.high { border-color: var(--high); }
+.status.extreme { border-color: var(--extreme); }
+.status-title { font-family: var(--condensed); font-weight: 600; font-size: 1.45rem; line-height: 1.1; margin-bottom: 0.35rem; }
+.status-title::before { display: inline-block; width: 1.2em; }
+.status.normal .status-title::before { content: "\25CF"; color: var(--normal); }
+.status.high .status-title::before { content: "\25B2"; color: var(--high); }
+.status.extreme .status-title::before { content: "\25A0"; color: var(--extreme); }
+.status-text { font-size: 0.92rem; }
+.readings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin: 1.1rem 0 0.5rem; }
+.readings div { min-width: 0; }
+.readings dt { font-size: 0.78rem; color: var(--muted); }
+.readings dd { margin: 0; font-weight: 600; font-size: 1.15rem; }
+.buildings { font-size: 0.85rem; color: var(--muted); }
+.outlook { border: 1px solid var(--line); border-radius: 8px; padding: 0.75rem 0.9rem 0.3rem; margin: 0.9rem 0; font-size: 0.92rem; }
+.outlook.warn { border-color: var(--high); background: var(--risk-low); }
+.outlook.calm { background: var(--page); }
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+.btn { font: inherit; font-weight: 500; color: var(--ink); min-height: 40px; padding: 0.45rem 0.9rem; border: 1px solid var(--ink); background: transparent; border-radius: 8px; cursor: pointer; }
+.btn:hover { background: var(--risk-low); }
+.btn.quiet { border-color: var(--line); }
+.btn.small { min-height: 34px; padding: 0.25rem 0.7rem; font-size: 0.875rem; margin-bottom: 0.5rem; }
+.season, .official, .source, .sdg-note { font-size: 0.85rem; color: var(--muted); }
+.source { color: var(--muted); border-top: 1px solid var(--line); padding-top: 0.75rem; margin-top: 0.75rem; }
+.source.warn { color: var(--extreme); font-weight: 500; }
+.sdg-note { color: var(--muted); margin-top: 1.25rem; }
+
+/* ---------- Charts ---------- */
+.chart-wrap { position: relative; }
+.chart { display: block; width: 100%; height: 300px; overflow: visible; }
+.chart-short { height: 120px; }
+.chart-mid { height: 220px; }
+.gauge-status { font-weight: 600; margin: 0 0 0.5rem; }
+.gauge-status .lvl::before { margin-right: 0.35em; }
+.gauge-status.stale { color: var(--extreme); }
+.gauge-source { margin-top: 0.5rem; }
+.mini-title { font-size: 0.85rem; font-weight: 600; color: var(--muted); margin: 0.75rem 0 0.1rem; }
+.chart text { font-family: "IBM Plex Sans", system-ui, sans-serif; fill: var(--muted); font-size: 11.5px; }
+.chart .tick text, .chart .axis-label { font-variant-numeric: tabular-nums; }
+.chart .grid line { stroke: var(--grid); stroke-width: 1; }
+.chart .baseline { stroke: #D9D9D9; stroke-width: 1; }
+.chart .rule-high { stroke: var(--high); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.chart .rule-extreme { stroke: var(--extreme); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.chart .rule-label { font-size: 11px; font-weight: 600; fill: var(--mark); }
+.chart .forecast-bg { fill: var(--forecast); }
+.chart .forecast-label { font-size: 11px; font-weight: 600; fill: var(--muted); }
+.chart .today-line { stroke: var(--mark); stroke-width: 1; opacity: 0.5; }
+.chart .sel-line { stroke: var(--mark); stroke-width: 1; }
+.chart .cross { stroke: var(--muted); stroke-width: 1; pointer-events: none; }
+.chart .series-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .series-area { stroke: none; opacity: 0.1; }
+.chart .dot { stroke: var(--surface); stroke-width: 2; }
+.chart .end-label { font-size: 12px; font-weight: 600; fill: var(--mark); }
+.chart .bar { transition: opacity 0.15s; }
+.chart .bar:hover, .chart .bar:focus { opacity: 0.75; outline: none; }
+.chart .hit { fill: transparent; cursor: pointer; }
+.chart .empty-note { font-size: 13px; fill: var(--muted); }
+.scrub-row { display: flex; align-items: center; gap: 1rem; margin-top: 0.75rem; border-top: 1px solid var(--grid); padding-top: 0.75rem; }
+.scrub-row input { flex: 1; accent-color: var(--river); }
+.scrub-row output { min-width: 14ch; font-weight: 600; font-size: 0.95rem; }
+
+.row-analysis { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.row-analysis .chart { height: 260px; }
+
+/* Tooltip: values lead, labels follow; series keyed with a short line */
+.tooltip {
+  position: fixed; z-index: 40; pointer-events: none; min-width: 9rem; max-width: 16rem;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.14); padding: 0.55rem 0.7rem; font-size: 0.82rem;
+}
+.tooltip[hidden] { display: none; }
+.tt-head { color: var(--muted); margin: 0 0 0.3rem; font-size: 0.78rem; }
+.tt-row { display: flex; align-items: center; gap: 0.45rem; margin: 0.1rem 0; }
+.tt-row b { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.tt-row span { color: var(--muted); }
+.tt-key { width: 12px; border-top: 2px solid; flex: none; }
+
+/* ---------- Data section ---------- */
+.data { max-width: 100%; margin: 0; padding: 0.5rem clamp(1rem, 3vw, 2.5rem) 3rem; }
+.data h2 { font-family: var(--condensed); font-weight: 600; font-size: 1.5rem; margin: 1.75rem 0 0.75rem; }
+.data p, .credits { max-width: 70ch; }
+.table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+table { border-collapse: collapse; width: 100%; font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+caption { text-align: left; padding: 0.75rem; color: var(--muted); font-size: 0.85rem; }
+code { color: var(--muted); }
+th, td { text-align: left; padding: 0.4rem 0.75rem; border-top: 1px solid var(--line); white-space: nowrap; }
+tr.today { background: var(--risk-low); font-weight: 600; }
+.tag { font-size: 0.75rem; color: var(--muted); }
+
+/* Info popover */
+.info { position: fixed; right: 1.5rem; top: 5rem; z-index: 30; max-width: 22rem; background: #fff; border: 1px solid var(--ink); border-radius: 8px; padding: 1rem 1rem 0.5rem; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2); }
+.info[hidden] { display: none; }
+.info-title { font-weight: 600; }
+
+/* ---------- Smaller screens ---------- */
+@media (max-width: 1100px) {
+  .row-main { grid-template-columns: 1fr; }
+  .stage { min-height: 380px; }
+}
+@media (max-width: 900px) {
+  .row-analysis { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .dash { padding-top: 1rem; }
+  .filters, .filter, .switch { width: 100%; }
+  .switch button { flex: 1; justify-content: center; padding: 0 0.6rem; font-size: 0.85rem; min-height: 44px; }
+  .kpis { grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  .kpi { padding: 0.8rem; }
+  .kpi-label, .kpi-delta { font-size: 0.78rem; }
+  .stage { min-height: 300px; height: 52svh; }
+  .card { padding: 1rem 0.9rem 0.8rem; }
+  .chart { height: 240px; }
+  .chart.chart-short { height: 110px; }
+  .row-analysis .chart { height: 230px; }
+  .scrub-row { flex-wrap: wrap; gap: 0.5rem 0.75rem; }
+  .scrub-row input { min-height: 44px; flex: 1 1 60%; }
+  .scrub-row output { min-width: 0; flex: 1 0 100%; order: -1; }
+  .card.stage-card { padding: 0; }
+  .hint { left: 0.5rem; right: 0.5rem; bottom: 0.5rem; font-size: 0.8rem; }
+  .info { left: 1rem; right: 1rem; top: auto; bottom: 1rem; max-width: none; }
+  .legend { font-size: 0.78rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .meter-fill, .chart .bar { transition: none; }
+}
+
+/* While a river reloads, charts keep their last drawing at reduced opacity (no flash, no jump) */
+.dash.refreshing .chart, .dash.refreshing .kpi-value { opacity: 0.45; transition: opacity 0.2s; }
+
+/* ---------- Alert sign-up (prototype) ---------- */
+.signup-card { margin-top: 1rem; }
+.pill { display: inline-block; font-size: 0.72rem; font-weight: 600; padding: 0.1rem 0.5rem; border-radius: 999px; background: var(--risk-low); color: var(--extreme); vertical-align: middle; margin-left: 0.4rem; }
+.signup { display: grid; gap: 0.9rem 1rem; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; }
+.field { display: grid; gap: 0.3rem; min-width: 0; }
+.field label { font-size: 0.85rem; font-weight: 600; }
+.optional { font-weight: 400; color: var(--muted); }
+.field input, .field select { font: inherit; min-height: 44px; padding: 0.4rem 0.7rem; border: 1px solid #4D4D4D; border-radius: 8px; background: #fff; color: var(--ink); width: 100%; }
+.consent { grid-column: 1 / -1; display: flex; gap: 0.6rem; align-items: flex-start; font-size: 0.88rem; }
+.consent input { width: 20px; height: 20px; margin-top: 0.15rem; flex: none; accent-color: var(--ink); }
+.btn.primary { background: var(--link); color: #fff; justify-self: start; min-height: 44px; padding: 0.5rem 1.2rem; }
+.btn.primary:hover { background: #333333; }
+.btn.primary:disabled { opacity: 0.6; cursor: progress; }
+.signup-msg { grid-column: 1 / -1; margin: 0; font-size: 0.9rem; min-height: 1.4em; }
+.signup-msg.ok { color: #1E6B3A; font-weight: 600; }
+.signup-msg.error { color: var(--extreme); font-weight: 600; }
+@media (max-width: 900px) { .signup { grid-template-columns: 1fr; } }
+
+/* Type colour rule (30 Nov 2026). One colour per text size, so the same kind of text always looks the same.
+   Display numbers and headings, at every size: Deep Navy.
+   Body and lead text, 15px (0.95rem) and up: Deep Navy.
+   Captions, labels, notes and table captions, 14px (0.85rem) and down: muted navy #4D4D4D.
+   Allowed exceptions, each paired with a word: links in River Blue, warning and danger labels
+   in amber or red, light text on the dark phone, laptop and notice screens, and the dimmed
+   (not yet active) scroll steps in the story. */
+
+/* Yellow and green are very light on white, so small marks in those colours get a thin black edge */
+.lvl.normal::before, .lvl.high::before,
+.status.normal .status-title::before, .status.high .status-title::before { -webkit-text-stroke: 1px #000; }
+.chart .rule-high, .key-high { filter: drop-shadow(0 0 0.7px #000) drop-shadow(0 0 0.7px #000); }
+.meter-fill { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35); }
+
+/* =====================================================================================
+   Type system (30 Nov 2026): the same format, pattern and mapping as the story (story.css),
+   set one step smaller because a dashboard is scanned, not read straight through.
+   Pattern on every card: label > title > subtitle > value > caption > source.
+   ===================================================================================== */
+:root {
+  --fs-h1: clamp(2.2rem, 1.6rem + 2.4vw, 3.2rem);
+  --fs-h2: clamp(1.4rem, 1.2rem + 0.8vw, 1.8rem);
+  --fs-h3: 1.1rem;
+  --fs-value: clamp(1.7rem, 1.3rem + 1.4vw, 2.3rem);
+  --fs-body: 1rem;
+  --fs-small: 0.92rem;
+  --fs-caption: 0.85rem;
+  --fs-label: 0.75rem;
+}
+body { font-size: var(--fs-body); line-height: 1.55; font-kerning: normal; text-rendering: optimizeLegibility; }
+p { text-wrap: pretty; }
+h1, h2, h3 { text-wrap: balance; }
+h1 { font-size: var(--fs-h1); line-height: 1; letter-spacing: -0.015em; margin-bottom: 0.6rem; }
+.lede { font-size: 1.1rem; line-height: 1.45; max-width: 62ch; }
+.section-title, .data h2 { font-size: var(--fs-h2); line-height: 1.1; letter-spacing: -0.005em; }
+.card h2, .mini-title { font-size: var(--fs-h3); line-height: 1.25; }
+.card-sub, .status-text, .season, .official, .source, .sdg-note, .buildings, .legend, caption { font-size: var(--fs-caption); line-height: 1.45; }
+/* Labels: small uppercase, the same on filters, KPI cards and reading boxes */
+.filter-label, .kpi-label, .readings dt, .tt-head { font-size: var(--fs-label); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.kpi-value, .readings dd { font-variant-numeric: tabular-nums lining-nums; }
+.kpi-value { font-size: var(--fs-value); line-height: 1.05; }
+.status-title { font-size: var(--fs-h2); line-height: 1.1; }
+table { font-variant-numeric: tabular-nums lining-nums; }
+th { font-size: var(--fs-label); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.data p, .credits { max-width: 66ch; line-height: 1.6; }

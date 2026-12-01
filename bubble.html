@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flood Alert – Two Rivers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&family=Anton&display=swap">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --yellow: #f5f0b0;
+      --yellow-dark: #e8e090;
+      --red: #d94040;
+      --red-soft: #f2a0a0;
+      --white: #ffffff;
+      --ink: #1a1a1a;
+      --muted: #666;
+      --radius: 14px;
+      --shadow: 0 4px 24px rgba(0,0,0,.12);
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'IBM Plex Sans', sans-serif;
+      background: var(--yellow);
+      overflow: hidden;
+    }
+
+    /* ───── STAGE ───── */
+    #stage {
+      position: fixed; inset: 0;
+      display: flex;
+      transition: transform .6s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* ───── BUBBLE FIELD ───── */
+    #field {
+      position: relative;
+      flex: 0 0 100%;
+      transition: flex .6s cubic-bezier(.4,0,.2,1);
+      overflow: hidden;
+    }
+
+    #field.split { flex: 0 0 50%; }
+
+    /* intro title */
+    #headline {
+      position: absolute;
+      bottom: clamp(1.5rem, 4vw, 3rem);
+      left: clamp(1.5rem, 4vw, 3rem);
+      color: var(--ink);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity .5s, transform .5s;
+    }
+    #headline.visible { opacity: 1; transform: none; }
+    #headline h1 { font-family: 'Anton', sans-serif; font-size: clamp(2rem, 5vw, 4rem); line-height: 1.05; }
+    #headline p  { font-size: clamp(.85rem, 1.4vw, 1rem); color: var(--muted); margin-top: .4rem; }
+
+    /* bubble */
+    .bubble {
+      position: absolute;
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: .7rem 1rem .8rem;
+      min-width: 130px;
+      max-width: 220px;
+      cursor: pointer;
+      user-select: none;
+      transform: scale(0);
+      opacity: 0;
+      transition:
+        transform .05s,
+        opacity .05s,
+        box-shadow .2s;
+      animation: none;
+    }
+    .bubble.in {
+      animation: popIn .55s cubic-bezier(.34,1.56,.64,1) forwards;
+    }
+    .bubble.float {
+      animation: popIn .55s cubic-bezier(.34,1.56,.64,1) forwards,
+                 drift 4s ease-in-out infinite;
+    }
+    .bubble:hover {
+      box-shadow: 0 8px 36px rgba(0,0,0,.2);
+      transform: scale(1.04) !important;
+    }
+    .bubble.active {
+      box-shadow: 0 0 0 3px var(--red), 0 8px 36px rgba(0,0,0,.18);
+    }
+
+    .b-label {
+      font-size: .68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+    }
+    .b-value {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--red);
+      margin-top: .15rem;
+      line-height: 1.25;
+    }
+    .b-value.normal { color: var(--ink); }
+
+    /* ───── DETAIL PANEL ───── */
+    #panel {
+      flex: 0 0 50%;
+      background: var(--white);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: clamp(2rem, 5vw, 4rem);
+      transform: translateX(100%);
+      transition: transform .6s cubic-bezier(.4,0,.2,1);
+      overflow-y: auto;
+    }
+    #panel.open { transform: translateX(0); }
+
+    .panel-label {
+      font-size: .75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--muted);
+    }
+    .panel-title {
+      font-size: clamp(1.6rem, 4vw, 2.8rem);
+      font-weight: 600;
+      color: var(--red);
+      margin: .3rem 0 1rem;
+      line-height: 1.1;
+    }
+    .panel-title.normal { color: var(--ink); }
+    .panel-body {
+      font-size: clamp(.9rem, 1.3vw, 1.05rem);
+      color: #333;
+      line-height: 1.65;
+      max-width: 38ch;
+    }
+    .panel-stat {
+      display: flex;
+      flex-direction: column;
+      gap: .15rem;
+      margin-top: 1.4rem;
+      padding: 1rem 1.2rem;
+      background: #f7f7f4;
+      border-radius: 10px;
+      max-width: 240px;
+    }
+    .stat-label { font-size: .72rem; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: .07em; }
+    .stat-val   { font-size: 1.4rem; font-weight: 600; color: var(--ink); }
+
+    .close-btn {
+      position: absolute;
+      top: 1.2rem;
+      right: 1.2rem;
+      width: 36px; height: 36px;
+      border: none;
+      background: #eee;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--ink);
+      transition: background .15s;
+    }
+    .close-btn:hover { background: #ddd; }
+
+    /* ───── KEYFRAMES ───── */
+    @keyframes popIn {
+      0%   { transform: scale(0); opacity: 0; }
+      70%  { opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes drift {
+      0%, 100% { margin-top: 0; }
+      50%       { margin-top: -6px; }
+    }
+
+    /* delay classes */
+    .d0  { animation-delay: 0s,    0s }
+    .d1  { animation-delay: .12s,  2.1s }
+    .d2  { animation-delay: .24s,  3.5s }
+    .d3  { animation-delay: .36s,  1.2s }
+    .d4  { animation-delay: .48s,  2.8s }
+    .d5  { animation-delay: .60s,  0.4s }
+    .d6  { animation-delay: .72s,  3.0s }
+    .d7  { animation-delay: .84s,  1.8s }
+    .d8  { animation-delay: .96s,  2.4s }
+    .d9  { animation-delay: 1.08s, 0.9s }
+
+    /* ───── BACKGROUND GRID ───── */
+    #field::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        radial-gradient(circle, rgba(0,0,0,.06) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+    }
+
+    /* ───── ENTER HINT ───── */
+    #hint {
+      position: fixed;
+      bottom: 1.2rem; right: 1.5rem;
+      font-size: .78rem;
+      color: var(--muted);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .5s;
+    }
+    #hint.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<div id="stage">
+
+  <!-- ── LEFT: bubble field ── -->
+  <div id="field">
+
+    <div id="headline">
+      <h1>Every flood<br>is data first.</h1>
+      <p>Click any signal to explore</p>
+    </div>
+
+    <!-- bubbles are injected by JS -->
+  </div>
+
+  <!-- ── RIGHT: detail panel ── -->
+  <div id="panel">
+    <button class="close-btn" id="closeBtn" aria-label="Close">✕</button>
+    <p class="panel-label" id="pLabel">—</p>
+    <h2 class="panel-title" id="pTitle">—</h2>
+    <p class="panel-body" id="pBody">—</p>
+    <div class="panel-stat" id="pStat" hidden>
+      <span class="stat-label" id="statLabel">—</span>
+      <span class="stat-val"   id="statVal">—</span>
+    </div>
+  </div>
+
+</div>
+
+<p id="hint">← tap any bubble</p>
+
+<script>
+/* ── data ── */
+const BUBBLES = [
+  {
+    label: 'Rain Gauge',
+    value: '240 mm in 24 hours',
+    alert: true,
+    pos: { left:'5%',  top:'8%'  },
+    detail: {
+      title: '240 mm in 24 hours',
+      body:  'An entire month\'s worth of rain has fallen in a single day. This volume saturates soil rapidly, overwhelms drainage channels, and causes rivers to rise within hours. The Trishuli catchment recorded its highest 24-hour total since records began.',
+      stat:  { label: 'Normal monthly average', val: '230 mm' }
+    }
+  },
+  {
+    label: 'River Level',
+    value: 'Above danger mark',
+    alert: true,
+    pos: { left:'62%', top:'4%'  },
+    detail: {
+      title: 'Above danger mark',
+      body:  'The Trishuli River has surpassed the official DHM danger level. At this stage, flooding of riverbank settlements is certain and evacuation of low-lying areas becomes urgent. The gauge reading is 2.4 m above the warning threshold.',
+      stat:  { label: 'Current gauge reading', val: '+2.4 m over danger' }
+    }
+  },
+  {
+    label: 'Road',
+    value: 'Highway blocked by landslide',
+    alert: true,
+    pos: { left:'35%', top:'16%' },
+    detail: {
+      title: 'Highway blocked by landslide',
+      body:  'The Prithvi Highway — the main route between Kathmandu and Pokhara — is closed near Malekhu due to a large landslide triggered by slope saturation. Emergency vehicles cannot reach Nuwakot district by road. Air routes remain open.',
+      stat:  { label: 'Roads closed in district', val: '3 of 4 main routes' }
+    }
+  },
+  {
+    label: 'Flood Alert',
+    value: 'Trishuli River',
+    alert: true,
+    pos: { left:'8%',  top:'28%' },
+    detail: {
+      title: 'Trishuli River flood alert',
+      body:  'A red-level flood alert is active for the Trishuli River basin. This is the highest alert level issued by Nepal\'s DHM. Communities within 500 m of the riverbank should move to designated high-ground assembly points immediately.',
+      stat:  { label: 'Alert level', val: 'Red (highest)' }
+    }
+  },
+  {
+    label: 'Schools',
+    value: 'Closed until further notice',
+    alert: false,
+    pos: { left:'46%', top:'30%' },
+    detail: {
+      title: 'Schools closed',
+      body:  'All 47 government and private schools in Nuwakot district are closed by district authority order. School buildings on higher ground are being activated as emergency shelter points. Approximately 12,000 students are affected.',
+      stat:  { label: 'Schools used as shelters', val: '11' }
+    }
+  },
+  {
+    label: 'Your Area',
+    value: 'Nuwakot',
+    alert: false,
+    pos: { left:'73%', top:'22%' },
+    detail: {
+      title: 'Nuwakot district',
+      body:  'Nuwakot sits in the Trishuli River valley, 75 km north-west of Kathmandu. The district\'s low-lying wards — Suryamati, Sattri, Dupcheshwar — are at highest risk. Ward offices are coordinating rescue and relief with the district emergency response committee.',
+      stat:  { label: 'Population at risk', val: '~18,000 people' }
+    }
+  },
+  {
+    label: 'Satellite Image',
+    value: 'Glacial lake, same season, 10 years apart',
+    alert: true,
+    pos: { left:'79%', top:'42%' },
+    detail: {
+      title: 'Glacial lake growth',
+      body:  'Satellite imagery comparing the same glacier-fed lake in September 2014 and September 2024 shows a 340% increase in surface area. Glacial lake outburst floods (GLOFs) are the Trishuli\'s most dangerous and least predictable hazard — they can double river discharge in under an hour.',
+      stat:  { label: 'Lake area growth, 10 years', val: '+340 %' }
+    }
+  },
+  {
+    label: 'Soil',
+    value: 'Saturated',
+    alert: false,
+    pos: { left:'2%',  top:'52%' },
+    detail: {
+      title: 'Soil fully saturated',
+      body:  'Soil moisture sensors across the catchment are reading at field capacity — the soil can absorb no further rainfall. Every additional millimetre of rain runs off directly into rivers and streams. This dramatically increases the flood impact of even moderate further rain.',
+      stat:  { label: 'Runoff ratio right now', val: '~95%' }
+    }
+  },
+  {
+    label: 'Forecast',
+    value: 'Flow rising for 3 days',
+    alert: true,
+    pos: { left:'33%', top:'60%' },
+    detail: {
+      title: 'Flow rising for 3 more days',
+      body:  'The 16-day GloFAS river-flow forecast shows the Trishuli peaking in approximately 72 hours. The forecast peak is in the top 1% of all days since 1995, categorised as an extreme event. River levels will not begin falling before Thursday.',
+      stat:  { label: 'Forecast peak (top X% of all days)', val: 'Top 1%' }
+    }
+  },
+  {
+    label: 'Message',
+    value: 'Move to higher ground',
+    alert: true,
+    pos: { left:'64%', top:'57%' },
+    detail: {
+      title: 'Official message: evacuate',
+      body:  'The Government of Nepal\'s BIPAD portal and the district emergency committee are broadcasting a mandatory evacuation order for flood-zone wards. Residents should take essential documents, medicine, and food for 3 days. Do not attempt to cross flooded roads or streams.',
+      stat:  { label: 'District emergency level', val: 'Level 3 (Critical)' }
+    }
+  }
+];
+
+/* ── build bubbles ── */
+const field = document.getElementById('field');
+const stage = document.getElementById('stage');
+const panel = document.getElementById('panel');
+let active = null;
+
+BUBBLES.forEach((b, i) => {
+  const el = document.createElement('div');
+  el.className = `bubble float d${i}`;
+  el.style.cssText = Object.entries(b.pos).map(([k,v])=>`${k}:${v}`).join(';');
+  el.innerHTML = `<div class="b-label">${b.label}</div><div class="b-value${b.alert?'':' normal'}">${b.value}</div>`;
+  el.addEventListener('click', () => openPanel(b, el));
+  field.appendChild(el);
+  b.el = el;
+});
+
+/* show headline after last bubble pops in */
+setTimeout(() => {
+  document.getElementById('headline').classList.add('visible');
+  document.getElementById('hint').classList.add('show');
+}, 1600);
+
+/* ── open panel ── */
+function openPanel(b, el) {
+  /* deactivate previous */
+  if (active && active !== el) active.classList.remove('active');
+  active = el;
+  el.classList.add('active');
+
+  /* fill panel */
+  document.getElementById('pLabel').textContent   = b.label;
+  document.getElementById('pTitle').textContent   = b.detail.title;
+  document.getElementById('pTitle').className     = 'panel-title' + (b.alert ? '' : ' normal');
+  document.getElementById('pBody').textContent    = b.detail.body;
+
+  if (b.detail.stat) {
+    document.getElementById('pStat').hidden   = false;
+    document.getElementById('statLabel').textContent = b.detail.stat.label;
+    document.getElementById('statVal').textContent   = b.detail.stat.val;
+  } else {
+    document.getElementById('pStat').hidden = true;
+  }
+
+  /* split */
+  field.classList.add('split');
+  panel.classList.add('open');
+}
+
+/* ── close panel ── */
+document.getElementById('closeBtn').addEventListener('click', () => {
+  field.classList.remove('split');
+  panel.classList.remove('open');
+  if (active) { active.classList.remove('active'); active = null; }
+});
+
+/* close on Escape */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.getElementById('closeBtn').click();
+});
+</script>
+</body>
+</html>

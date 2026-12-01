@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="ne">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>चेतावनी: नेपालमा बाढीको जोखिम, कारणदेखि क्षतिसम्म</title>
+  <meta name="description" content="नेपालमा बाढीको चेतावनीबारे कथा: जोखिम के ले निम्त्याउँछ, को जोखिममा छन्, बाढीले के क्षति गर्छ, र तथ्याङ्कले के देखाउँछ र के देखाउन सक्दैन। वर्षाले भरिने बागमती र हिमनदीले भरिने त्रिशूली यसका दुई उदाहरण हुन्।">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="css/story.css">
+  <link rel="stylesheet" href="css/nav.css">
+</head>
+<body>
+  <a class="skip" href="#main">सिधै कथामा जानुहोस्</a>
+
+  <!-- ===== Shared header (styles in nav.css, phone menu in nav.js) ===== -->
+  <header class="topbar site-header" id="topbar">
+    <a class="logo" href="#top">THE WARNING<span></span></a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span>मेनु</button>
+    <nav class="site-nav" id="site-nav" aria-label="मुख्य">
+      <ul>
+        <li><a href="#top" aria-current="page">कथा</a></li>
+        <li><a class="nav-prompt" href="explore.html">ड्यासबोर्ड</a></li>
+        <li><a href="simulate.html">सिमुलेसन</a></li>
+        <li><a href="index.html" lang="en" hreflang="en">English</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="top">
+
+    <!-- ===== 1. Hero: two alerts, two very different warning times ===== -->
+    <section class="chapter hero" id="main" aria-labelledby="hero-title">
+      <div class="phone hero-phone" aria-hidden="true">
+        <div class="phone-screen hero-screen">
+          <p class="phone-time">नेपाल</p>
+          <div class="bubble bubble-advisory" id="hero-bubble">
+            <p class="bubble-from">मौसम सूचना <span class="bubble-when">२५ सेप्टेम्बर २०२४</span></p>
+            <p>२६ देखि २९ सेप्टेम्बरसम्म भारी वर्षाको सम्भावना। नदी उर्लिन सक्छन्।</p>
+          </div>
+          <div class="bubble bubble-alert" id="hero-bubble-2">
+            <p class="bubble-from">बाढी चेतावनी <span class="bubble-when">२६ अगस्ट २०२६, ०९:१५</span></p>
+            <p>नदी खतराको तह पार गरेको छ। तुरुन्त अग्लो ठाउँमा जानुहोस्।</p>
+          </div>
+          <!-- Warning takeover: after both messages, the screen dims and the danger
+               symbol (drawn in SVG, own design) fills the middle with "WARNING" below it -->
+          <div class="hero-warning" id="hero-warning">
+          <div class="hero-symbol" id="hero-symbol">
+            <span class="symbol-pulse"></span>
+            <svg viewBox="0 0 100 100">
+              <!-- Paper badge so the red sign shows on the red screen -->
+              <circle cx="50" cy="50" r="49" fill="#FFFFFF"/>
+              <!-- Red prohibition ring and slash (behind the skull) -->
+              <circle cx="50" cy="50" r="40" fill="none" stroke="#FF0000" stroke-width="8"/>
+              <line x1="22" y1="22" x2="78" y2="78" stroke="#FF0000" stroke-width="8"/>
+              <!-- Crossed bones -->
+              <g stroke="#000000" stroke-width="6" stroke-linecap="round">
+                <line x1="26" y1="74" x2="74" y2="34"/>
+                <line x1="26" y1="34" x2="74" y2="74"/>
+              </g>
+              <g fill="#000000">
+                <circle cx="24" cy="72" r="4"/><circle cx="28" cy="77" r="4"/>
+                <circle cx="76" cy="72" r="4"/><circle cx="72" cy="77" r="4"/>
+                <circle cx="24" cy="36" r="4"/><circle cx="28" cy="31" r="4"/>
+                <circle cx="76" cy="36" r="4"/><circle cx="72" cy="31" r="4"/>
+              </g>
+              <!-- Skull -->
+              <circle cx="50" cy="45" r="19" fill="#000000"/>
+              <rect x="39" y="52" width="22" height="16" rx="4" fill="#000000"/>
+              <!-- Eyes, nose and teeth cut out in paper colour -->
+              <g fill="#FFFFFF">
+                <circle cx="42" cy="46" r="5.5"/>
+                <circle cx="58" cy="46" r="5.5"/>
+                <path d="M50 52 l-3 6 h6 z"/>
+              </g>
+              <g stroke="#FFFFFF" stroke-width="1.5">
+                <line x1="45" y1="61" x2="45" y2="67"/>
+                <line x1="50" y1="61" x2="50" y2="67"/>
+                <line x1="55" y1="61" x2="55" y2="67"/>
+              </g>
+            </svg>
+          </div>
+          <p class="warning-text">चेतावनी</p>
+          </div>
+        </div>
+        <div class="shadow"></div>
+      </div>
+      <p class="caption hero-caption">२५ सेप्टेम्बर २०२४ को मौसम सूचना र काठमाडौं पोस्टले वर्णन गरेका २६ अगस्ट २०२६ का एसएमएस चेतावनीमा आधारित चित्र।</p>
+      <h1 id="hero-title" class="display hero-title">
+        <span class="hero-line">तीन दिन</span>
+        <span class="hero-line">अघि चेतावनी।</span>
+        <span class="hero-line">त्यसपछि,</span>
+        <span class="hero-line">अठतीस मिनेट।</span>
+      </h1>
+      <div class="intro">
+        <p class="line">सेप्टेम्बर २०२४ मा नेपालको मौसम सेवाले <strong>वर्षा सुरु हुनुभन्दा तीन दिनअघि</strong> बाढीको चेतावनी दियो। अगस्ट २०२६ मा त्रिशूली नदीमाथि हिमनदी खस्दा पहिलो एसएमएस चेतावनी <strong>हिमनदी खसेको ३८ मिनेटपछि</strong> मात्र पुग्यो।</p>
+        <p class="line">यो कथाले बाढीलाई कारणदेखि क्षतिसम्म पछ्याउँछ: त्यसपछाडिको तापक्रम वृद्धि, बाढी सुरु गराउने वर्षा र हिउँ, बाटोमा पर्ने मानिस र ठाउँ, र समयमै वा ढिलो पुग्ने चेतावनी। <strong>नेपालका दुई नदी (एउटा मनसुनी वर्षाले र अर्को हिमालको हिउँले भरिने)</strong> यसका उदाहरण हुन्। यो संयुक्त राष्ट्रसंघको <strong>दिगो विकास लक्ष्य १३: जलवायु कार्य</strong> मा आधारित छ।</p>
+      </div>
+    </section>
+
+    <!-- ===== 2. Warming stripes: one stripe per year, drawn as you scroll (js/stripes.js) ===== -->
+    <section class="chapter stripes" id="stripes" aria-labelledby="stripes-title">
+      <div class="stripes-pin">
+        <p class="part-pill">भाग १: तातिँदो संसार</p>
+        <h2 id="stripes-title" class="display stripes-title">सय धर्सामा एक शताब्दी</h2>
+        <p class="stripes-lede">तलको हरेक धर्सा १९२५ देखि २०२५ सम्मको एक वर्षको विश्वव्यापी तापक्रम हो। निलो चिसो, रातो तातो। <strong>शताब्दी खुलेको हेर्न तल स्क्रोल गर्नुहोस्।</strong></p>
+        <p class="stripes-readout" aria-live="off">
+          <span class="stripes-year" id="stripes-year">1925</span>
+          <span class="stripes-value" id="stripes-value">+0.00 °C</span>
+          <span class="stripes-base">१८८०–१९०० को औसतभन्दा माथि</span>
+        </p>
+        <div class="stripes-frame">
+          <canvas id="stripes-canvas" role="img" aria-label="तापक्रमका धर्सा: १९२५ देखि २०२५ सम्म हरेक वर्षको एउटा रङ्गीन धर्सा। सुरुका दशकमा निलो र फिक्का रङ, पछिल्लो दशकमा गाढा रातो।"></canvas>
+        </div>
+        <p class="stripes-caption" id="stripes-caption"><strong>१९२० को दशक:</strong> संसार उद्योगअघिको भन्दा अलिकति मात्र तातो छ।</p>
+        <button type="button" class="stripes-toggle" id="stripes-toggle" aria-expanded="false" aria-controls="stripes-table-wrap"><span class="tri" aria-hidden="true">&#9654;</span> <span class="lbl">दशकअनुसार तथ्याङ्क हेर्नुहोस्</span></button>
+        <p class="stripes-credit">तथ्याङ्क: नासा GISTEMP v4 वार्षिक विश्वव्यापी तापक्रम, १८८०–१९०० को औसतसँग तुलना। धर्साको डिजाइन एड हकिन्सको "वार्मिङ स्ट्राइप्स" बाट प्रेरित।</p>
+      </div>
+      <div class="stripes-table-wrap" id="stripes-table-wrap" hidden>
+        <table class="stripes-table">
+          <caption>दशकअनुसार विश्वको सतही तापक्रम, १८८०–१९०० को औसतभन्दा कति °C माथि। स्रोत: नासा GISTEMP v4।</caption>
+          <thead><tr><th scope="col">दशक</th><th scope="col">औसत</th><th scope="col">सबैभन्दा तातो वर्ष</th></tr></thead>
+          <tbody id="stripes-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== 1c. Carbon dioxide: one big number (counts up in story.js) ===== -->
+    <section class="chapter big-number co2" aria-labelledby="co2-title">
+      <h2 id="co2-title" class="sr-only">हावामा कति कार्बन डाइअक्साइड छ</h2>
+      <p class="number"><span aria-hidden="true"><span class="count-up" data-target="432">432</span><span class="unit">ppm</span></span><span class="sr-only">४३२ पार्टस् पर मिलियन</span></p>
+      <p class="number-text">मे २०२६ मा हावामा रहेको कार्बन डाइअक्साइड। उद्योगअघि यो करिब २८० पार्टस् पर मिलियन थियो, र हजारौं वर्षसम्म त्यस्तै रह्यो। <strong>अहिले यो ५०% भन्दा बढी छ।</strong></p>
+    </section>
+
+    <!-- ===== Part 2. Nepal feels it first ===== -->
+    <section class="chapter melting" aria-labelledby="melting-title">
+      <p class="part-pill">भाग २: असर सबैभन्दा पहिले नेपालमा</p>
+      <h2 id="melting-title" class="display section-title">संसारको छाना पग्लिँदैछ</h2>
+      <p class="subhead">संसारको उत्सर्जनमा नेपालको हिस्सा निकै सानो छ, तर यहाँका हिमाल तातिँदैछन् र हिमनदी हराउँदैछन्।</p>
+      <p class="number times"><span aria-hidden="true"><span>2</span><span class="unit">&times;</span></span><span class="sr-only">दोब्बर छिटो</span></p>
+      <p class="number-caption">हिमालका हिमनदीले सन् २००० अघिको तुलनामा <strong>दोब्बर छिटो</strong> हिउँ गुमाउँदैछन्।</p>
+      <div class="cards ice-cards">
+        <div class="card"><span class="status">तापक्रम</span><h3>वर्षमा +0.056 °C</h3><p>सन् १९७१ देखि २०१४ सम्म नेपालको औसत अधिकतम तापक्रम। सबैभन्दा छिटो वृद्धि उच्च हिमाली क्षेत्रमा।</p></div>
+        <div class="card"><span class="status">हिउँ</span><h3>वर्षमा 4.29 km³</h3><p>नेपालले हरेक वर्ष गुमाउने हिमनदीको हिउँ।</p></div>
+        <div class="card"><span class="status">हिउँ रेखा</span><h3>दशकमा +20 m</h3><p>हिमनदीमा हिउँ जम्न थाल्ने उचाइ माथि सर्दैछ।</p></div>
+        <div class="card"><span class="status risk">ताल</span><h3>21 खतरनाक</h3><p>नक्सामा उतारिएका २,००० भन्दा बढी हिमतालमध्ये फुट्न सक्ने।</p></div>
+      </div>
+      <p class="melting-text">उत्सर्जन उच्च रहे सन् २१०० सम्म <strong>हिमालका हिमनदीको ७० देखि ८०% हिउँ</strong> हराउन सक्छ। तापक्रम वृद्धि १.५ °C मा रोके यो करिब ३०% मा सीमित हुन सक्छ। हिमालमा के हुन्छ भन्ने कुरा बाँकी संसारले के गर्छ भन्नेमा भर पर्छ।</p>
+    </section>
+
+    <!-- ===== Part 3. From ice to valley: follow a river downhill (profile drawn in story.js) ===== -->
+    <section class="chapter journey" aria-labelledby="journey-title">
+      <p class="part-pill">भाग ३: हिउँदेखि बेंसीसम्म</p>
+      <h2 id="journey-title" class="display section-title">नदीसँगै तल झरौं</h2>
+      <p class="subhead">माथि हिमालमा जे हुन्छ, त्यसले तलका बेंसीमा कति पानी आउँछ र कहिले आउँछ भन्ने कुरा बदल्छ।</p>
+      <div class="journey-split">
+        <div class="journey-sticky">
+          <svg id="profile-svg" viewBox="0 0 600 300" role="img" aria-label="हिमाली नदीको छेउबाट हेरिएको चित्र: माथि बायाँ हिउँले ढाकिएको हिमनदी र हिमताल, त्यहाँबाट भिरालो बाटो हुँदै गाउँ, पुल र जलविद्युत् बाँध पार गर्दै तल दायाँ खेतसम्म। बीचको भिरमाथि मनसुनी बादल।"></svg>
+        </div>
+        <div class="journey-steps">
+          <article class="journey-step" data-stop="0">
+            <h3>नदी सुरु हुने ठाउँ</h3>
+            <p>हिमालबाट तल झर्ने नदीसँगै हिँडेको कल्पना गर्नुहोस्। मुहान नजिक तापक्रम बढ्दा हिउँ र बरफ पग्लेर पानी बग्छ। नेपालको मौसम सेवाका अनुसार सन् १९७१ देखि २०१४ बीच <strong>उच्च हिमाली जिल्लाहरू सबैभन्दा छिटो तातिए</strong>, र तराई सबैभन्दा कम।</p>
+          </article>
+          <article class="journey-step" data-stop="1">
+            <h3>अहिले धेरै पानी, पछि कम</h3>
+            <p>हिमनदीले पानीलाई बरफका रूपमा सञ्चय गर्छन्। तिनीहरू खुम्चिँदा केही समयसम्म बढी पग्लेको पानी बग्न सक्छ। तर लामो समयमा गर्मी वा खडेरीका बेला नदीलाई पानी दिने बरफ नै कम बाँकी रहन्छ। यसको असर नदीपिच्छे फरक हुन्छ, किनकि वर्षा, मौसमी हिउँ र हिमनदीले दिने पानीको मात्रा फरक हुन्छ।</p>
+            <p>नेपालसहितको हिन्दुकुश हिमालय क्षेत्रमा <strong>सन् २०११ देखि २०२० मा</strong> हिमनदी त्यसअघिको दशकभन्दा <strong>६५% छिटो</strong> हराए।</p>
+          </article>
+          <article class="journey-step" data-stop="2">
+            <h3>फुट्न सक्ने ताल</h3>
+            <p>हिमनदी पछि हट्दा पग्लेको पानी खुकुलो ढुङ्गा र बरफले छेकेको तालमा जम्न सक्छ। त्यो प्राकृतिक बाँध भत्कियो भने पानी तलतिर हुर्रिएर बग्छ। जुलाई २०२५ मा तिब्बतको एउटा हिमताल फुटेर त्रिशूली बन्ने नदीमा बाढी आयो।</p>
+            <p><strong>ताल ठूलो हुँदै जानुले अवस्था कसरी बदलियो भन्ने देखाउँछ। तर आकारले मात्र ताल कहिले फुट्छ भन्न सक्दैन।</strong></p>
+          </article>
+          <article class="journey-step" data-stop="3">
+            <h3>तल को बस्छन्</h3>
+            <p>अझ तल नदीले गाउँ, खेत, पुल र जलविद्युत् केन्द्र पार गर्छ। बाढीले कति क्षति गर्छ भन्ने कुरा त्यसको आकार, <strong>बाटोमा को र के छ</strong>, र मानिसले कति चेतावनी पाउँछन् भन्नेमा भर पर्छ।</p>
+          </article>
+          <article class="journey-step" data-stop="4">
+            <h3>अर्कै किसिमको बाढी</h3>
+            <p>मनसुनको भारी वर्षाले अर्कै तरिकाले बाढी ल्याउँछ। भिरालो जमिनमा जोडले परेको पानीले केही घण्टामै नदीलाई किनारबाहिर पुर्‍याउन सक्छ। <strong>काठमाडौं हुँदै बग्ने बागमतीको कथा यही हो।</strong></p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Seen from space: drag to compare 1989 and 2019 (js/compare.js) ===== -->
+    <section class="chapter space" aria-labelledby="space-title">
+      <h2 id="space-title" class="display section-title">अन्तरिक्षबाट हेर्दा</h2>
+      <p class="subhead">नेपालको सगरमाथा क्षेत्रको इम्जा ताल सन् १९६० को दशकमा थिएन। स्लाइडर सारेर सन् १९८९ र २०१९ को एउटै दृश्य तुलना गर्नुहोस्।</p>
+      <figure class="compare" id="compare">
+        <div class="compare-frame">
+          <img class="compare-before" src="https://svs.gsfc.nasa.gov/vis/a000000/a004800/a004834/1989_480x320.jpg" width="480" height="320" alt="सन् १९८९ को इम्जा तालको भूउपग्रह चित्र: खैरो, ढुङ्गामाटोले ढाकिएको हिमनदीको फेदमा निलो रेखाले घेरिएको सानो ताल।" loading="lazy">
+          <img class="compare-after" src="https://svs.gsfc.nasa.gov/vis/a000000/a004800/a004834/2019_480x320.jpg" width="480" height="320" alt="सन् २०१९ को इम्जा तालको भूउपग्रह चित्र: घेरिएको ताल अब धेरै गुणा लामो भएर पहिले हिमनदी रहेको उपत्यकासम्म फैलिएको।" loading="lazy">
+          <span class="compare-handle" aria-hidden="true"></span>
+          <span class="compare-tag left" aria-hidden="true">1989</span>
+          <span class="compare-tag right" aria-hidden="true">2019</span>
+        </div>
+        <label class="compare-label" for="compare-range">रेखा सार्नुहोस्: बायाँ १९८९, दायाँ २०१९</label>
+        <input type="range" id="compare-range" min="0" max="100" value="50" aria-valuetext="आधा १९८९, आधा २०१९">
+        <figcaption class="caption">सन् १९८९ र २०१९ का इम्जा तालका ल्यान्डस्याट चित्र। नासाका अनुसार सन् १९९० यता ताल तीन गुणा लामो भएको छ। इम्जा तालको पानी त्रिशूलीमा होइन, कोशीमा जान्छ, तर हिमालभरि यही प्रक्रिया चलिरहेको छ। <strong>ठूलो तालले अवस्था बदलिएको देखाउँछ; ताल कहिले फुट्छ भन्न सक्दैन।</strong> चित्र: नासा साइन्टिफिक भिजुअलाइजेसन स्टुडियो, अमेरिकी भूगर्भ सर्वेक्षण र नासाको ल्यान्डस्याट तथ्याङ्क प्रयोग गरेर।</figcaption>
+      </figure>
+    </section>
+
+    <!-- ===== Part 3b. Map: where the floods hit, with loss pop-ups (drawn in story.js) ===== -->
+    <section class="chapter map" aria-labelledby="map-title">
+      <h2 id="map-title" class="display section-title">बाढी कहाँ पुग्यो</h2>
+      <div class="map-frame">
+        <svg id="map-svg" viewBox="0 0 1000 700" role="img" aria-label="मध्य नेपालको नक्सा। त्रिशूली नदी तिब्बती सिमानाबाट रसुवा र नुवाकोट हुँदै दक्षिण-पश्चिमतर्फ देवघाटसम्म बग्छ। सिमाना नजिकको चिन्हले अगस्ट २०२६ मा हिमनदी खसेको ठाउँ देखाउँछ। पूर्वतिर बागमती नदी काठमाडौं हुँदै दक्षिणतर्फ बग्छ।"></svg>
+      </div>
+      <p class="caption">नदीका बाटा सरल बनाइएका र स्थानहरू अनुमानित छन्। बाटो पत्ता लगाउन प्रयोग नगर्नुहोस्।</p>
+      <p class="map-text"><strong>त्रिशूली</strong> तिब्बती सिमानाका हिमालबाट झर्छ र वर्षाका साथै हिउँ र हिमनदीले भरिन्छ। <strong>बागमती</strong> काठमाडौंमाथिका डाँडाबाट सुरु हुन्छ र मनसुनमा भर पर्छ। <strong>तातो हावाले बढी ओस बोक्छ, त्यसैले पानी पर्दा अझ जोडले पर्न सक्छ।</strong> र तातिएका हिमालले आफ्नो हिउँ कम समात्छन्।</p>
+    </section>
+
+    <!-- ===== Part 3c. Rain floods and ice floods: sticky phone story ===== -->
+    <section class="chapter device-story" aria-labelledby="rivers-title">
+      <h2 id="rivers-title" class="display section-title">वर्षाको बाढी र हिउँको बाढी</h2>
+      <div class="split">
+        <div class="sticky-col">
+          <div class="toggle" id="river-toggle" role="group" aria-label="नदी छान्नुहोस्" data-active="bagmati">
+            <button type="button" data-side="bagmati" class="active" aria-pressed="true">बागमती: वर्षा</button>
+            <button type="button" data-side="trishuli" aria-pressed="false">त्रिशूली: हिउँ</button>
+          </div>
+          <div class="phone story-phone" aria-hidden="true">
+            <div class="phone-screen" id="story-screens"><!-- screens built in story.js --></div>
+            <div class="shadow"></div>
+          </div>
+        </div>
+        <div class="text-col">
+          <article class="step" data-screen="0" data-side="bagmati">
+            <h3>मनसुनी नदी</h3>
+            <p>बागमती काठमाडौंमाथिका डाँडाबाट सुरु भएर सहरको बीचबाट बग्छ। वर्षको धेरैजसो समय यो सानो हुन्छ। अनि मनसुन आउँछ: दक्षिण एसियाभरि <strong>वर्षभरिको ७० देखि ८०% पानी जुनदेखि सेप्टेम्बरसम्म पर्छ।</strong></p>
+          </article>
+          <article class="step" data-screen="1" data-side="bagmati">
+            <h3>२८ सेप्टेम्बर २०२४</h3>
+            <p>दुई दिनको अत्यधिक वर्षापछि बागमती <strong>खतराको तहभन्दा २.२ मिटर माथि</strong> पुग्यो। दक्षिण काठमाडौंका पूरै टोल डुबानमा परे।</p>
+          </article>
+          <article class="step" data-screen="2" data-side="trishuli">
+            <h3>हिउँले भरिने नदी</h3>
+            <p>त्रिशूली सिमानापारि तिब्बतबाट सुरु भएर रसुवा जिल्लाबाट नेपाल पस्छ। यो नुवाकोट हुँदै देवघाटमा कालीगण्डकीसँग मिसिएर नारायणी बन्छ। <strong>मनसुनले यसलाई पनि बढाउँछ, तर यसले माथि पग्लेको पानी पनि बोकेर ल्याउँछ।</strong></p>
+          </article>
+          <article class="step" data-screen="3" data-side="trishuli">
+            <h3>जुलाई २०२५</h3>
+            <p>तिब्बतमा एउटा हिमताल फुट्यो र बाढी त्रिशूलीको माथिल्लो भाग भोटेकोशी हुँदै नेपालसम्म आयो। <strong>पूर्वानुमान गर्ने वर्षा नै थिएन।</strong> एक वर्षपछि यही नदीले योभन्दा धेरै भयानक कुरा बोक्नेवाला थियो।</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Part 3d. Big number: rain in Kathmandu (counts up in story.js) ===== -->
+    <section class="chapter big-number" aria-labelledby="number-title">
+      <h2 id="number-title" class="sr-only">कति पानी पर्‍यो</h2>
+      <p class="number"><span aria-hidden="true"><span class="count-up" data-target="322">322</span><span class="unit">mm</span></span><span class="sr-only">३२२ मिलिमिटर</span></p>
+      <p class="number-text">सेप्टेम्बर २०२४ मा दुई दिनमा काठमाडौंका केही भागमा परेको पानी। यो <strong>उपत्यकाको पूरै वर्षको औसत वर्षाको करिब पाँच भागको एक भाग</strong> हो। २८ सेप्टेम्बरमा १४ जिल्लाका २५ मौसम केन्द्रले २४ घण्टे वर्षाको नयाँ कीर्तिमान बनाए, जसमध्ये ११ काठमाडौं उपत्यकामा थिए।</p>
+    </section>
+
+    <!-- ===== 4. Parallax collage ===== -->
+    <section class="chapter collage" aria-labelledby="collage-title">
+      <div class="contours" aria-hidden="true"></div>
+      <div class="fragments" aria-hidden="true">
+        <div class="frag" data-speed="1.6" data-rot="-4" style="--x:6%;--y:4%"><span class="tag">वर्षामापक</span>२४ घण्टामा <b>240 mm</b></div>
+        <div class="frag" data-speed="0.8" data-rot="3" style="--x:62%;--y:2%"><span class="tag">नदीको सतह</span>खतराको तहभन्दा माथि</div>
+        <div class="frag" data-speed="2.2" data-rot="-2" style="--x:38%;--y:16%"><span class="tag">सडक</span>पहिरोले राजमार्ग अवरुद्ध</div>
+        <div class="frag field" data-speed="1.1" data-rot="2" style="--x:74%;--y:28%"><span class="tag">तपाईंको क्षेत्र</span><span class="input">नुवाकोट</span></div>
+        <div class="frag" data-speed="1.9" data-rot="5" style="--x:10%;--y:36%"><span class="tag">बाढी चेतावनी</span>त्रिशूली नदी</div>
+        <div class="frag" data-speed="0.6" data-rot="-6" style="--x:48%;--y:44%"><span class="tag">विद्यालय</span>अर्को सूचना नआएसम्म बन्द</div>
+        <div class="frag" data-speed="1.4" data-rot="1" style="--x:80%;--y:58%"><span class="tag">भूउपग्रह चित्र</span>हिमताल, एउटै मौसम, १० वर्षको फरकमा</div>
+        <div class="frag" data-speed="2.4" data-rot="-3" style="--x:4%;--y:66%"><span class="tag">माटो</span>पानीले भिजेर गलेको</div>
+        <div class="frag" data-speed="1" data-rot="4" style="--x:34%;--y:74%"><span class="tag">पूर्वानुमान</span>३ दिनसम्म बहाव बढ्दै</div>
+        <div class="frag" data-speed="1.7" data-rot="-5" style="--x:66%;--y:84%"><span class="tag">सन्देश</span>अग्लो ठाउँमा जानुहोस्</div>
+      </div>
+      <div class="collage-text">
+        <h2 id="collage-title" class="display">हरेक बाढी पहिले तथ्याङ्क हुन्छ</h2>
+        <p>पानी सडकसम्म आइपुग्नुभन्दा धेरै अघि नै त्यो एउटा अङ्क हुन्छ: वर्षामापकमा मिलिमिटर, नदीको खम्बामा सेन्टिमिटर, पूर्वानुमान मोडलमा प्रतिसेकेन्ड घनमिटर। <strong>प्रश्न यति हो: कसैले ती अङ्क समयमै पढ्छ कि पढ्दैन?</strong></p>
+      </div>
+    </section>
+
+    <!-- ===== 7. Laptop narrative ===== -->
+    <section class="chapter laptop-story" aria-labelledby="laptop-title">
+      <h2 id="laptop-title" class="display section-title">चेतावनी कसरी बन्छ</h2>
+      <div class="laptop-track" id="laptop-track">
+        <div class="laptop-sticky">
+          <div class="laptop" aria-hidden="true">
+            <div class="laptop-screen">
+              <svg id="laptop-chart" viewBox="0 0 400 220"></svg>
+            </div>
+            <div class="laptop-base"></div>
+            <div class="shadow wide"></div>
+          </div>
+          <ol class="sentences" id="sentences">
+            <li>उपत्यकामाथिका डाँडामा पानी पर्छ।</li>
+            <li>जमिनका मापक र अन्तरिक्षका भूउपग्रहले त्यसलाई नाप्छन्।</li>
+            <li>कम्प्युटर मोडलले त्यो वर्षालाई नदीको बहावको पूर्वानुमानमा बदल्छ।</li>
+            <li>पूर्वानुमान नदी विरलै पुग्ने रेखा पार गर्छ।</li>
+            <li>पानी आइपुग्नुभन्दा केही दिनअघि चेतावनी जान्छ।</li>
+          </ol>
+        </div>
+      </div>
+      <p class="conclusion">यो साइटको ड्यासबोर्डले सानो रूपमा ठ्याक्कै यही गर्छ।</p>
+      <div class="alerts">
+        <div class="alert"><span class="tag">बागमती</span>३ दिनमा असामान्य रूपमा उच्च बहावको पूर्वानुमान</div>
+        <div class="alert"><span class="tag">त्रिशूली</span>बिहीबार अत्यधिक बहावको पूर्वानुमान</div>
+        <div class="alert"><span class="tag">सम्झना</span>जल तथा मौसम विज्ञान विभागका आधिकारिक चेतावनी पालना गर्नुहोस्</div>
+      </div>
+      <p class="caption center">यो शैक्षिक प्रदर्शनका उदाहरण चेतावनी। वास्तविक चेतावनी होइनन्।</p>
+    </section>
+
+    <!-- ===== 5. Name reveal ===== -->
+    <section class="chapter reveal-name" aria-labelledby="name-title">
+      <p class="setup">बाढी र विपद्‌बीचको खाडलको एउटा नाम छ।</p>
+      <h2 id="name-title" class="name">
+        <span class="name-outline" aria-hidden="true">चेतावनी</span>
+        <span class="name-fill">चेतावनी</span>
+      </h2>
+      <p class="subhead">चेतावनी तब मात्र काम गर्छ, जब त्यो चाँडै आउँछ, मानिससम्म पुग्छ, र के गर्ने भनेर बताउँछ।</p>
+      <div class="prose">
+        <p>सन् २०२४ मा चेतावनी चाँडै आयो। तैपनि बाढी र पहिरोले <strong>नेपालभरि कम्तीमा २२४ जनाको ज्यान लियो</strong>, जसमा काठमाडौं उपत्यकाका दर्जनौं थिए।</p>
+        <p>विज्ञहरूले वर्षाबाहेक अरू कारण पनि औंल्याए। नदी नजिकै बनेका घर र सडक, अनि कमजोर ढल निकासले बढेको पानीलाई विनाशमा बदल्यो। <strong>पूर्वानुमानले घर सार्न सक्दैन।</strong></p>
+      </div>
+    </section>
+
+    <!-- ===== What a warning can and cannot tell you ===== -->
+    <section class="chapter knowing" aria-labelledby="knowing-title">
+      <h2 id="knowing-title" class="display section-title">चेतावनीले तपाईंलाई के बताउँछ?</h2>
+      <p class="subhead">दुई किसिमका जानकारी सजिलै मिसिन्छन्। एउटाले हिमाल कसरी बदलिँदैछन् भन्छ। अर्कोले आज के गर्ने भन्छ।</p>
+      <div class="knowing-grid">
+        <article class="know-card know-long">
+          <span class="status">दशकौंमा</span>
+          <h3>दीर्घकालीन परिवर्तन</h3>
+          <p>तापक्रमका धर्सा, स्थानीय तापक्रमका रेकर्ड, र एउटै हिमनदीका एउटै मौसममा वर्षौंको फरकमा खिचिएका भूउपग्रह चित्र।</p>
+          <p class="know-label">यसले बताउन सक्छ</p>
+          <p>अवस्था कसरी बदलियो, र कुन बेंसी बढी जोखिममा पर्दैछन्।</p>
+          <p class="know-label">यसले बताउन सक्दैन</p>
+          <p>कुनै ताल कहिले फुट्छ, वा कुन दिन नदीमा बाढी आउँछ।</p>
+        </article>
+        <article class="know-card know-now">
+          <span class="status risk">अहिले नै</span>
+          <h3>आधिकारिक चेतावनी</h3>
+          <p>नेपालमा जल तथा मौसम विज्ञान विभाग र स्थानीय निकायले जारी गर्ने।</p>
+          <p class="know-label">यसले बताउन सक्छ</p>
+          <p>कुन ठाउँ प्रभावित छन्, चेतावनी कहिलेसम्म लागू हुन्छ, र के गर्ने।</p>
+          <p class="know-label">यसले बताउन सक्दैन</p>
+          <p>यो बाढी जलवायु परिवर्तनले नै ल्याएको हो कि होइन।</p>
+        </article>
+      </div>
+      <h3 class="gap-title">मानिससँग कति समय थियो?</h3>
+      <ol class="gap-row">
+        <li><b>चेतावनी पठाइयो</b>सन्देश प्रणालीबाट निस्केको समय।</li>
+        <li><b>चेतावनी पुग्यो</b>कसैको फोन, साइरन वा छिमेकीसम्म पुगेको समय।</li>
+        <li><b>पानी आइपुग्यो</b>बाढी त्यो गाउँसम्म पुगेको समय।</li>
+      </ol>
+      <p class="prose">रेकर्डले प्रायः चेतावनी कहिले पठाइयो भन्ने मात्र देखाउँछ। <strong>समुदायसँग वास्तवमा काम गर्ने समय भनेको मानिसले चेतावनी पाएदेखि पानी आइपुग्दासम्मको समय हो।</strong></p>
+    </section>
+
+    <!-- ===== Part 4. When the ice breaks: the morning of 26 August 2026 (timeline in story.js) ===== -->
+    <section class="chapter icebreak" aria-labelledby="icebreak-title">
+      <p class="part-pill">भाग ४: जब हिउँ खस्छ</p>
+      <h2 id="icebreak-title" class="display section-title">अनि आयो २६ अगस्ट २०२६</h2>
+      <p class="subhead">पूर्वानुमान गर्ने वर्षा थिएन। बिहान ८:३७ बजे नेपाल–चीन सिमाना नजिक रसुवा जिल्लामाथि हिमनदीको बरफ र चट्टानको ठूलो चोक्टा खस्यो।</p>
+      <ol class="clock-steps" id="clock-steps">
+        <li class="clock-step"><time class="clock" datetime="2026-08-26T08:37+05:45">08:37</time><p>हिमनदी खस्छ। भूकम्पमापकले धक्का टिप्छ, तर सुरुमा यो भूकम्पजस्तो देखिन्छ।</p></li>
+        <li class="clock-step"><time class="clock" datetime="2026-08-26T09:00+05:45">09:00</time><p>हिमनदी खसेको २३ मिनेटपछि रसुवाको जिल्ला कार्यालयले जल तथा मौसम विज्ञान विभागलाई खबर गर्छ।</p></li>
+        <li class="clock-step"><time class="clock" datetime="2026-08-26T09:10+05:45">09:10</time><p>तल नुवाकोटमा एक प्रधानाध्यापकले केही मिनेटभित्रै फरक-फरक मानिसबाट चारवटा चेतावनी पाउँछन्।</p></li>
+        <li class="clock-step"><time class="clock" datetime="2026-08-26T09:15+05:45">09:15</time><p>रसुवा, नुवाकोट, धादिङ र चितवनका फोनमा एसएमएस चेतावनी पठाइन्छ: <strong>हिमनदी खसेको ३८ मिनेटपछि।</strong></p></li>
+      </ol>
+      <p class="caption">यो समयरेखाले चेतावनी कहिले पठाइयो भन्ने देखाउँछ। हरेक समुदायसँग कति समय थियो भनेर जान्न मानिसले चेतावनी कहिले पाए र पानी कहिले पुग्यो भन्ने पनि थाहा हुनुपर्छ।</p>
+      <div class="prose aftermath">
+        <p>बाढी भोटेकोशी र त्रिशूली नदी हुँदै हुर्रियो। ७ अक्टोबरसम्म <strong>कम्तीमा १,४५५ जनाको मृत्यु भइसकेको थियो</strong> र ५,००० भन्दा बढी अझै बेपत्ता थिए। संयुक्त राष्ट्रसंघले यसलाई २०१५ को भूकम्पयताकै नेपालको सबैभन्दा घातक प्राकृतिक विपद् भन्यो।</p>
+        <blockquote class="callout"><p>तल, चेतावनीले ज्यान बचायो। नुवाकोटको त्रिभुवन त्रिशूली माध्यमिक विद्यालयका प्रधानाध्यापक राजेन्द्र दवाडीले करिब ९०० विद्यार्थीलाई माथि डाँडातिर सारे र विद्यालयका बस फर्काए। उनका अनुसार दस मिनेट ढिलो भएको भए कोही बाँच्ने थिएनन्।</p></blockquote>
+        <p>वैज्ञानिकहरूले तापक्रम वृद्धिले हिमनदी पातलो बनाएको र पहाडलाई जोडेर राख्ने जमेको जमिन पगालेको पत्ता लगाए, <strong>जसले खस्ने सम्भावना बढायो।</strong> एक वर्षअघि, जुलाई २०२५ मा, तिब्बतको एउटा हिमताल यही नदीमा फुटेको थियो।</p>
+        <p><a class="text-link" href="#sources">नेपालका २०२४ देखि २०२६ सम्मका बाढीका स्रोत पढ्नुहोस् <span aria-hidden="true">&#8594;</span></a></p>
+      </div>
+    </section>
+
+    <!-- ===== Part 4b. The first days: storyboard from news reports including the BBC (motion in story.js) ===== -->
+    <section class="chapter storyboard" aria-labelledby="sb-title">
+      <div class="sb-head">
+        <h2 id="sb-title" class="display section-title">पहिलो केही दिन</h2>
+        <p class="subhead">हिमनदी खसेपछिका दिनमा विपत्ति कसरी फैलियो, बीबीसीलगायतका समाचारका आधारमा। यी पहिलो गणना थिए; मृत्यु हुनेको सङ्ख्या हप्तौँसम्म बढिरह्यो।</p>
+        <p class="sb-hint" aria-hidden="true">पाँच वटा फ्रेम छेउतिर सार्दै हेर्नुहोस् <span>&#8594;</span></p>
+      </div>
+      <div class="sb-viewport">
+        <div class="sb-track">
+          <article class="sb-frame sb-life">
+            <p class="sb-num" aria-hidden="true">01</p>
+            <h3 class="sb-kicker">विपत्ति</h3>
+            <p class="sb-stat"><b>579</b><span>शुक्रबार २८ अगस्टसम्म पुष्टि भएका मृत्यु</span></p>
+            <p class="sb-body">पानी र हिलोको पर्खाल जस्तो बाढी उपत्यकाभरि बग्यो। हिमनदी खसेको दुई दिनपछि नेपालको विपद् प्राधिकरणले ५७९ जनाको मृत्यु पुष्टि गर्‍यो, र <strong>झन्डै २,००० जना अझै बेपत्ता थिए।</strong></p>
+            <p class="sb-src">स्रोत: <a href="https://pbs.org/newshour/show/devastating-scale-of-himalayan-floods-comes-into-focus-as-rescuers-arrive" target="_blank" rel="noopener">पीबीएस न्युजआवर, नेपालको विपद् प्राधिकरणलाई उद्धृत गर्दै</a></p>
+          </article>
+          <article class="sb-frame sb-cause">
+            <p class="sb-num" aria-hidden="true">02</p>
+            <h3 class="sb-kicker">कारण</h3>
+            <p class="sb-stat"><b>7,000 m+</b><span>बीबीसीको विश्लेषणअनुसार हिमनदी खसेको उचाइ</span></p>
+            <p class="sb-body">वैज्ञानिकहरूले यसको कारण हिमालमाथि हिमनदी खस्नु पत्ता लगाए, सम्भवतः त्यसमुनिको चट्टान पनि भत्किएको थियो। <strong>हिउँ, चट्टान र पानी त्रिशूलीतिर बेगले बग्यो।</strong> केही रिपोर्टले हिमनदी अलि तल, करिब ५,२०० मिटरमा भएको बताएका छन्।</p>
+            <p class="sb-src">स्रोत: <a href="https://www.ynetnews.com/article/rjvxvfjdfl" target="_blank" rel="noopener">बीबीसी ड्रोन विश्लेषण, यनेटमार्फत; अल जजिरा</a></p>
+          </article>
+          <article class="sb-frame sb-risk">
+            <p class="sb-num" aria-hidden="true">03</p>
+            <h3 class="sb-kicker">अहिलेको जोखिम</h3>
+            <p class="sb-stat"><b>2.5 million m³</b><span>पहिरोको थुप्रोले रोकेको पानी</span></p>
+            <p class="sb-body">पहिरोको थुप्रोले चीनतर्फको एउटा नदी थुन्यो र त्यसको पछाडि ताल बन्यो। चिनियाँ अधिकारीहरूले यो फुटेर <strong>तलतिर अर्को बाढी आउन सक्ने</strong> चेतावनी दिए।</p>
+            <p class="sb-src">स्रोत: <a href="https://bdnews24.com/world/south-asia/e08c77877fd6" target="_blank" rel="noopener">रोयटर्स, बीडीन्युज२४ मार्फत</a></p>
+          </article>
+          <article class="sb-frame sb-rescue">
+            <p class="sb-num" aria-hidden="true">04</p>
+            <h3 class="sb-kicker">उद्धार</h3>
+            <p class="sb-stat"><b>90,000</b><span>जना प्रभावित भएको रेडक्रसको अनुमान</span></p>
+            <p class="sb-body">हेलिकप्टर र विशेष उद्धार टोलीहरू बाक्लो हिलो र अस्थिर भिरहरू पार गर्दै सम्पर्कविहीन मानिससम्म पुगे। यसलाई <strong>२०१५ को भूकम्पपछिको नेपालकै सबैभन्दा ठूला विपत्तिमध्ये एक</strong> भनियो।</p>
+            <p class="sb-src">स्रोत: <a href="https://cbsnews.com/news/nepal-flood-rescue-efforts-death-toll" target="_blank" rel="noopener">सीबीएस न्युज, रेडक्रसलाई उद्धृत गर्दै</a></p>
+          </article>
+          <article class="sb-frame sb-ready">
+            <p class="sb-num" aria-hidden="true">05</p>
+            <h3 class="sb-kicker">तयारी</h3>
+            <p class="sb-stat"><b>38 min</b><span>हिमनदी खसेदेखि पहिलो एसएमएस चेतावनीसम्म</span></p>
+            <p class="sb-body">हिमालका केही घटना पूर्वानुमान गर्न गाह्रो हुन्छ, तर राम्रो पूर्वचेतावनी प्रणाली तुरुन्तै चाहिने विज्ञहरूको भनाइ छ। <strong>जलवायु तातिँदै जाँदा यस्ता विपत्ति झन् धेरै हुने वैज्ञानिकहरूको अनुमान छ।</strong></p>
+            <p class="sb-src">स्रोत: <a href="https://kathmandupost.com/national/2026/09/02/nepal-sent-its-disaster-alert-38-minutes-after-the-glacier-collapse-it-wasn-t-enough" target="_blank" rel="noopener">काठमाडौं पोस्ट, २ सेप्टेम्बर २०२६</a></p>
+          </article>
+        </div>
+      </div>
+      <div class="sb-progress" aria-hidden="true"><span></span></div>
+      <p class="sb-after">७ अक्टोबरसम्म कम्तीमा १,४५५ जनाको मृत्यु भइसकेको थियो र ५,००० भन्दा बढी अझै बेपत्ता थिए।</p>
+    </section>
+
+    <!-- ===== Part 5. Weighing the evidence: has climate change caused more floods? ===== -->
+    <section class="chapter evidence" aria-labelledby="evidence-title">
+      <p class="part-pill">भाग ५: प्रमाण केलाउँदा</p>
+      <h2 id="evidence-title" class="display section-title">के जलवायु परिवर्तनले बढी बाढी ल्याउँदैछ?</h2>
+      <p class="subhead">नेपालमा रेकर्ड भएका बाढी र बाढीले भएका मृत्यु गन्दा सङ्ख्या बढेको देखिन्छ। तर सङ्ख्या बढ्नु आफैंमा प्रमाण होइन।</p>
+      <p class="prose">रेकर्ड गरिएको सङ्ख्या बढ्नुका कम्तीमा तीन फरक कारण हुन सक्छन्, र बाढीको गन्तीले तिनलाई छुट्याउन सक्दैन:</p>
+      <div class="evidence-panels">
+        <article class="panel-card"><p class="panel-num" aria-hidden="true">1</p><h3>जोखिम आफैं बदलियो</h3><p>बढी भारी वर्षा, नदीमा बढी बहाव वा बढी हिउँ पग्लनु। यो जाँच्न लामो समयदेखि एउटै तरिकाले नाप्दै आएका मापक चाहिन्छ।</p></article>
+        <article class="panel-card"><p class="panel-num" aria-hidden="true">2</p><h3>जोखिममा बढी मानिस</h3><p>नदी किनारमा बढी घर, सडक र जलविद्युत् बने। त्यसपछि उस्तै आकारको बाढीले पनि बढी क्षति गर्छ।</p></article>
+        <article class="panel-card"><p class="panel-num" aria-hidden="true">3</p><h3>बढी गनिन्छ</h3><p>बढी मापक र राम्रो रिपोर्टिङले गर्दा बढी बाढी, विशेषगरी साना बाढी, रेकर्डमा आउँछन्।</p></article>
+      </div>
+      <h3 class="findings-title">प्रमाणले के देखाउँछ</h3>
+      <ul class="findings">
+        <li class="finding"><b>वर्षमा +0.056 °C</b><p>सन् १९७१ देखि २०१४ सम्म नेपालको औसत अधिकतम तापक्रममा भएको वृद्धि। सोही अवधिमा कुल वर्षामा देशभर स्पष्ट प्रवृत्ति देखिएन।</p><p class="src">जल तथा मौसम विज्ञान विभाग, २०१७</p></li>
+        <li class="finding"><b>६५% छिटो</b><p>हिन्दुकुश हिमालयका हिमनदी सन् २०११ देखि २०२० मा त्यसअघिको दशकभन्दा ६५% छिटो हराए।</p><p class="src">इसिमोड, २०२३</p></li>
+        <li class="finding"><b>करिब १०%</b><p>जलवायु परिवर्तनले सेप्टेम्बर २०२४ को नेपालको बाढी ल्याउने वर्षालाई करिब १०% बढी तीव्र बनायो।</p><p class="src">वर्ल्ड वेदर एट्रिब्युसन, २०२४</p></li>
+        <li class="finding"><b>सम्भावना बढी</b><p>तापक्रम वृद्धिले बरफ पातलो बनाएर र जमेको जमिन पगालेर अगस्ट २०२६ मा त्रिशूलीमाथि हिमनदी खस्ने सम्भावना बढायो।</p><p class="src">वर्ल्ड वेदर एट्रिब्युसन, २०२६</p></li>
+      </ul>
+      <p class="honest">इमानदार निष्कर्ष: रेकर्ड गरिएका बाढीका असर बढेका छन्, र तापक्रम वृद्धिले केही जोखिम झन् बढाउँदैछ। तर बाढीको गन्तीले मात्र त्यो वृद्धिमा जलवायु परिवर्तनको भूमिका कति छ भन्न सक्दैन।</p>
+    </section>
+
+    <!-- ===== 8. Statement ===== -->
+    <section class="chapter statement" aria-labelledby="statement-title">
+      <h2 id="statement-title" class="display">पहिले कसले चेतावनी पाउँछ?</h2>
+      <p class="subhead">नेपालमा जल तथा मौसम विज्ञान विभागले नदी नाप्छ र हरेक मापक केन्द्रको चेतावनी र खतराको तह तोक्छ।</p>
+      <div class="prose">
+        <p>विभागले आफ्नो वेबसाइटमा नदीको तत्कालको सतह प्रकाशित गर्छ, र नेपालको बिपद पोर्टलले मापन र चेतावनी एकै ठाउँमा राख्छ। तर <strong>तथ्याङ्क डाउनलोड गर्न अनुरोध फारम भर्नुपर्छ</strong>, त्यसैले यस्तो वेबसाइटले देखाउने धेरै कुरा विश्वव्यापी कम्प्युटर मोडलबाट आउँछ।</p>
+        <p>खुला तथ्याङ्कले अनुसन्धानकर्ता, पत्रकार, एप र छिमेकीलाई <strong>आधिकारिक चेतावनीको ठाउँ नलिई त्यसमाथि आफ्नै उपकरण बनाउन</strong> दिन्छ। हरेक उपकरणले हरेक अङ्क कहाँबाट आयो र कहिले नापियो भनेर देखाउनुपर्छ, र तथ्याङ्क नभए स्पष्टसँग भन्नुपर्छ।</p>
+      </div>
+    </section>
+
+    <!-- ===== 9. Comparison grid ===== -->
+    <section class="chapter grid-section" aria-labelledby="grid-title">
+      <h2 id="grid-title" class="display section-title">सँगसँगै तुलना</h2>
+      <div class="group">
+        <h3 class="group-title">बागमती: काठमाडौं</h3>
+        <div class="cards">
+          <div class="card"><span class="status">बाढीको मौसम</span><h4>जुनदेखि सेप्टेम्बर</h4><p>गर्मीको मनसुन।</p></div>
+          <div class="card"><span class="status">मुख्य कारण</span><h4>तीव्र वर्षा</h4><p>भिरालो जमिन र घना बस्ती भएको उपत्यकामा छोटो तर अत्यधिक वर्षा।</p></div>
+          <div class="card"><span class="status">चेतावनीको समय</span><h4>केही दिन</h4><p>वर्षाको पूर्वानुमान गर्न सकिन्छ। २०२४ मा सूचना तीन दिनअघि आयो।</p></div>
+        </div>
+      </div>
+      <div class="group">
+        <h3 class="group-title">त्रिशूली: रसुवादेखि देवघाट</h3>
+        <div class="cards">
+          <div class="card"><span class="status">बाढीको मौसम</span><h4>मनसुन र पग्लिएको हिउँ</h4><p>गर्मीको वर्षा हिमालबाट पग्लेको हिउँ र हिमनदीको पानीमा थपिन्छ।</p></div>
+          <div class="card"><span class="status">मुख्य कारण</span><h4>वर्षा, बरफ र ताल</h4><p>मनसुनी बाढी, र हिमताल फुट्दा वा बरफ खस्दा आउने अचानक बाढी।</p></div>
+          <div class="card"><span class="status">चेतावनीको समय</span><h4>केही मिनेट</h4><p>अगस्ट २०२६ मा पहिलो एसएमएस चेतावनी हिमनदी खसेको ३८ मिनेटपछि गयो।</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SDGs: the goals behind the project ===== -->
+    <section class="chapter sdgs" aria-labelledby="sdg-title">
+      <p class="part-pill">भाग ६: अब के</p>
+      <h2 id="sdg-title" class="display section-title">यो परियोजनाका पछाडिका लक्ष्य</h2>
+      <p class="subhead">सन् २०१५ मा संयुक्त राष्ट्रसंघका सबै सदस्य राष्ट्रले २०३० सम्मका लागि १७ दिगो विकास लक्ष्यमा सहमति गरे। यो परियोजना तीमध्ये तीनवटासँग जोडिन्छ।</p>
+      <div class="sdg-cards">
+        <article class="sdg-card" style="--sdg:#3f7e44">
+          <p class="sdg-num">13</p>
+          <h3>जलवायु कार्य</h3>
+          <p><strong>लक्ष्य १३.१</strong> ले हरेक देशलाई जलवायुसम्बन्धी जोखिम र विपद्‌सँग जुध्न सक्ने बनाउन भन्छ। <strong>लक्ष्य १३.३</strong> ले राम्रो जनचेतना, शिक्षा र पूर्वचेतावनीको माग गर्छ।</p>
+          <p class="sdg-here">यहाँ: कथाले दीर्घकालीन जलवायु प्रमाण र तत्कालको चेतावनी छुट्याउँछ, र आधिकारिक चेतावनीका लागि जल तथा मौसम विज्ञान विभागतिर लैजान्छ।</p>
+        </article>
+        <article class="sdg-card" style="--sdg:#fd9d24">
+          <p class="sdg-num">11</p>
+          <h3>दिगो सहर र समुदाय</h3>
+          <p><strong>लक्ष्य ११.५</strong> ले पानीसम्बन्धी विपद्‌सहित विपद्‌मा मर्ने वा प्रभावित हुने मानिसको सङ्ख्या घटाउने लक्ष्य राख्छ।</p>
+          <p class="sdg-here">यहाँ: बागमती किनारको काठमाडौं र त्रिशूलीका किनारका बजारले बाढीको बाटोमा को र के छ भन्ने देखाउँछन्।</p>
+        </article>
+        <article class="sdg-card" style="--sdg:#19486a">
+          <p class="sdg-num">17</p>
+          <h3>लक्ष्यका लागि साझेदारी</h3>
+          <p><strong>लक्ष्य १७.१८</strong> ले विशेषगरी विकासशील देशमा गुणस्तरीय, समयमै र भरपर्दो तथ्याङ्क धेरै उपलब्ध गराउने लक्ष्य राख्छ।</p>
+          <p class="sdg-here">यहाँ: साइटले नेपालको नदी तथ्याङ्क डाउनलोड गर्न कति गाह्रो छ भन्ने देखाउँछ, र त्यो कमी पूरा गर्न विश्वव्यापी खुला मोडल प्रयोग गर्छ।</p>
+        </article>
+      </div>
+      <p class="caption">लक्ष्यबारे थप पढ्नुहोस्: <a href="https://sdgs.un.org/goals">sdgs.un.org/goals</a>।</p>
+    </section>
+
+    <!-- ===== 11. Closing ===== -->
+    <section class="chapter closing" id="closing" aria-labelledby="closing-title">
+      <p class="closing-statement">बाढी नयाँ होइन। बदलिँदै गएको कुरा हो: <strong>हावा कति तातो छ</strong>, <strong>हिउँ कति छिटो पग्लिँदैछ</strong>, <strong>हामी नदीको कति नजिक घर बनाउँछौं</strong>, र <strong>आउँदै गरेको चेतावनी कसले देख्न सक्छ।</strong></p>
+      <h2 id="closing-title" class="display">अठतीस मिनेट पाउनुभयो भने तपाईं के गर्नुहुन्छ?</h2>
+      <ul class="ctas">
+        <li><a href="explore.html">दुवै नदी तत्काल हेर्नुहोस् <span class="arrow" aria-hidden="true">&#8594;</span></a></li>
+        <li><a href="#sources">अनुसन्धान र स्रोत पढ्नुहोस् <span class="arrow" aria-hidden="true">&#8594;</span></a></li>
+        <li><a href="https://www.dhm.gov.np/">नेपालका आधिकारिक चेतावनी (जल तथा मौसम विज्ञान विभाग) <span class="arrow" aria-hidden="true">&#8594;</span></a></li>
+        <li><a href="https://bipadportal.gov.np/">नेपालको विपद् पोर्टल (बिपद) <span class="arrow" aria-hidden="true">&#8594;</span></a></li>
+      </ul>
+    </section>
+  </main>
+
+  <!-- ===== 12. Footer ===== -->
+  <footer class="footer">
+    <p>पछिल्लो अद्यावधिक: १६ नोभेम्बर २०२६। युडब्लुई ब्रिस्टलको क्रिएटिभ एन्ड फिजिकल कम्प्युटिङ विषयको विद्यार्थी परियोजना। शैक्षिक प्रदर्शन मात्र, चेतावनी सेवा होइन। <strong>यो नेपाली संस्करण मस्यौदा हो।</strong></p>
+    <h2 id="sources">स्रोत र अनुसन्धान</h2>
+    <p lang="ne">स्रोतहरू मूल अङ्ग्रेजी शीर्षकमै राखिएका छन्।</p>
+    <ul class="sources" lang="en">
+      <li>Text alerts 38 minutes after the 26 August 2026 glacier collapse above the Trishuli River: <a href="https://kathmandupost.com/national/2026/09/02/nepal-sent-its-disaster-alert-38-minutes-after-the-glacier-collapse-it-wasn-t-enough">Kathmandu Post, 2 September 2026</a>; background in <a href="https://en.wikipedia.org/wiki/2026_Nepal_floods">2026 Nepal floods (Wikipedia)</a>.</li>
+      <li>Global temperature, 1925 to 2025: <a href="https://data.giss.nasa.gov/gistemp/">NASA GISS Surface Temperature Analysis (GISTEMP v4)</a>, annual means, public domain. Re-based by this project from NASA's 1951–1980 average to the 1880–1900 average.</li>
+      <li>Warming stripes design: <a href="https://showyourstripes.info/">Ed Hawkins, University of Reading (#ShowYourStripes)</a>, CC BY 4.0. Redrawn here in code from NASA data.</li>
+      <li>Carbon dioxide of about 432 ppm in May 2026: <a href="https://phys.org/news/2026-06-annual-carbon-dioxide-peak-million.html">Phys.org / Scripps Institution of Oceanography, June 2026</a>; about 280 ppm before industry: <a href="https://www.climate.gov/news-features/understanding-climate/climate-change-atmospheric-carbon-dioxide">NOAA Climate.gov</a>.</li>
+      <li>Himalayan glaciers losing ice twice as fast since 2000: <a href="https://www.icimod.org/press-releases/hindu-kush-himalaya-glaciers-losing-ice-at-double-the-rate-since-2000-new-icimod-report-confirm/">ICIMOD, 18 March 2026</a>.</li>
+      <li>Nepal's average maximum temperature rising 0.056 °C a year, 1971–2014, with no significant nationwide rainfall trend: <a href="https://www.dhm.gov.np/uploads/climatic/467608975Observed%20Climate%20Trend%20Analysis%20Report_2017_Final.pdf">Department of Hydrology and Meteorology, Observed Climate Trend Analysis of Nepal (1971–2014), 2017</a>. Fastest warming in the high Himalaya and slowest in the Tarai: <a href="https://kathmandupost.com/national/2017/08/27/average-annual-temp-rose-by-0056-degree-celcius-in-the-past-4-decades">Kathmandu Post, 27 August 2017</a>.</li>
+      <li>Hindu Kush Himalaya glaciers disappearing 65% faster in 2011–2020 than the previous decade: <a href="https://hkh.icimod.org/hi-wise/media/press-release/">ICIMOD HI-WISE assessment press release, 20 June 2023</a>.</li>
+      <li>Ice loss of 4.29 km³ a year, and the equilibrium-line altitude rising about 20.66 m a decade: <a href="https://link.springer.com/article/10.1007/s10113-023-02142-y">Regional Environmental Change, 2023</a>.</li>
+      <li>21 potentially dangerous glacial lakes in Nepal: <a href="https://www.undp.org/nepal/press-releases/report-icimod-and-undp-identifies-potentially-dangerous-glacial-lakes-koshi-gandaki-and-karnali-river-basins">ICIMOD and UNDP, 2020</a>; more than 2,000 glacial lakes mapped: <a href="https://lib.icimod.org/records/adpwf-4xs49">ICIMOD inventory</a>.</li>
+      <li>Glacier loss by 2100 under different emissions: <a href="https://hkh.icimod.org/hi-wise/ice/">ICIMOD, HI-WISE</a>.</li>
+      <li>Climate change made the rainfall behind the September 2024 floods about 10% more intense (World Weather Attribution): <a href="https://www.climatecentre.org/14645/climate-change-made-downpours-behind-deadly-nepal-floods-10-more-intense-study/">Red Cross Red Crescent Climate Centre, 17 October 2024</a>.</li>
+      <li>New 24-hour rainfall records at 25 stations in 14 districts on 28 September 2024, 11 in the Kathmandu Valley: <a href="https://dhm.gov.np/uploads/dhm/downloads/Situational_Report_on_Extreme_Precipitation_and_Flooding_Event_of_27-29_September_2024.pdf">DHM situational report on the 27–29 September 2024 event</a>.</li>
+      <li>Times on 26 August 2026 (collapse at 08:37, district office 23 minutes later, text alerts at 09:15): <a href="https://kathmandupost.com/national/2026/09/02/nepal-sent-its-disaster-alert-38-minutes-after-the-glacier-collapse-it-wasn-t-enough">Kathmandu Post, 2 September 2026</a>. Flood on the Bhotekoshi: <a href="https://kathmandupost.com/national/2026/08/26/ice-avalanche-debris-lake-may-have-triggered-bhotekoshi-flood">Kathmandu Post, 26 August 2026</a>.</li>
+      <li>At least 1,455 dead and 5,285 missing as of 7 October 2026: <a href="https://www.usnews.com/news/world/articles/2026-10-07/nepal-ends-search-for-thousands-of-flood-victims-as-family-reactions-range-from-anger-to-relief">Associated Press, via US News, 7 October 2026</a>. Deadliest since the 2015 earthquake: <a href="https://news.un.org/en/story/2026/08/1168233">UN News, August 2026</a>.</li>
+      <li>The first days after the collapse: 579 confirmed dead and nearly 2,000 missing by 28 August 2026: <a href="https://pbs.org/newshour/show/devastating-scale-of-himalayan-floods-comes-into-focus-as-rescuers-arrive">PBS NewsHour</a>. Barrier lake above 2.5 million cubic metres: <a href="https://bdnews24.com/world/south-asia/e08c77877fd6">Reuters, via bdnews24</a>. About 90,000 people affected (Red Cross): <a href="https://cbsnews.com/news/nepal-flood-rescue-efforts-death-toll">CBS News</a>. Collapse traced above 7,000 m by BBC analysis of drone footage: <a href="https://www.ynetnews.com/article/rjvxvfjdfl">Ynet</a>; glacier near 5,200 m: <a href="https://aljazeera.com/news/2026/8/30/death-toll-nears-800-after-himalayan-glacier-collapse">Al Jazeera, 30 August 2026</a>. Storyboard also based on a BBC News video report.</li>
+      <li>The Nuwakot headteacher (BBC interview): <a href="https://ca.news.yahoo.com/head-teacher-evacuated-900-children-161117218.html">Yahoo News, August 2026</a>.</li>
+      <li>Warming made the collapse more likely; early seismic readings resembled an earthquake: <a href="https://www.worldweatherattribution.org/rapid-warming-in-the-himalaya-exacerbates-geohazard-cascades-beyond-adaptation-limits/">World Weather Attribution, 17 September 2026</a>; <a href="https://www.pbs.org/newshour/science/climate-change-made-deadly-nepal-glacier-and-rock-collapse-more-likely-analysis-finds">PBS News</a>.</li>
+      <li>Imja Lake in 1989 and 2019, and the lake growing to three times its length since 1990: <a href="https://svs.gsfc.nasa.gov/4834">NASA Scientific Visualization Studio, "First Global Survey of Glacial Lakes Shows 30-Years of Dramatic Growth" (2020)</a>, Landsat data courtesy of the U.S. Geological Survey and NASA; <a href="https://www.nasa.gov/press-release/global-survey-using-nasa-data-shows-dramatic-growth-of-glacial-lakes">NASA press release, 31 August 2020</a>. The images load from NASA's website.</li>
+      <li>Glacial lake outburst in Tibet flooding the Bhotekoshi, July 2025: <a href="https://kathmandupost.com/province-no-3/2025/07/11/supraglacial-lake-outburst-in-tibet-caused-bhotekoshi-flooding">Kathmandu Post, 11 July 2025</a>.</li>
+      <li>Weather advisory of 25 September 2024: <a href="https://reliefweb.int/report/nepal/npl-flood-09-2024-flood-and-landslide-2-2024-09-29">ReliefWeb flood and landslide report, 29 September 2024</a>.</li>
+      <li>322.2 mm of rain and the Bagmati 2.2 m above danger level (reported by Reuters): <a href="https://www.cnn.com/2024/09/30/asia/nepal-floods-kathmandu-climate-intl-hnk">CNN, 30 September 2024</a>.</li>
+      <li>240 mm at Kathmandu airport, monsoon share of rainfall, urban development: <a href="https://gulfnews.com/world/asia/nepal-surveys-flood-wreckage-as-death-toll-reaches-200-1.104249940">Gulf News / AFP</a>.</li>
+      <li>224 deaths (IFRC): <a href="https://www.adrc.asia/view_disaster_en.php?Lang=en&amp;Key=2718">Asian Disaster Reduction Center</a>.</li>
+      <li>Kathmandu Valley average annual rainfall of 1,621 mm: <a href="https://www.sciencedirect.com/science/article/pii/S2666592125000435">ScienceDirect, 2025</a>.</li>
+      <li>River levels and warning and danger levels for each gauge: <a href="https://www.dhm.gov.np/hydrology/river-watch">DHM River Watch</a>. Disaster data in one place: <a href="https://bipadportal.gov.np/">BIPAD portal, Government of Nepal</a>.</li>
+      <li>River courses on the map: simplified and drawn by this project from approximate coordinates of towns along each river.</li>
+      <li>SDG targets 13.1, 13.3, 11.5 and 17.18: <a href="https://sdgs.un.org/goals">United Nations, Sustainable Development Goals</a>.</li>
+      <li>Animation: GSAP and ScrollTrigger (GreenSock), Lenis (darkroom.engineering). Typefaces: Anton and IBM Plex Sans (SIL Open Font Licence).</li>
+    </ul>
+    <p class="footer-nav"><a href="#top">माथि जानुहोस्</a> <a href="#sources">स्रोत</a> <a href="explore.html">नदी हेर्नुहोस्</a> <a href="simulate.html">सिमुलेसन</a> <a href="index.html" lang="en" hreflang="en">English</a></p>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/story.js"></script>
+  <script src="js/stripes.js"></script>
+  <script src="js/compare.js"></script>
+</body>
+</html>

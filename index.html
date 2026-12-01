@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Warning: flood hazards in Nepal, from cause to damage</title>
+  <meta name="description" content="A scrolling story about flood warnings in Nepal: what causes the hazard, who is at risk, what floods damage, and what the data can and cannot show. The rain-fed Bagmati and the glacier-fed Trishuli are the two case studies.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&display=swap">
+  <link rel="stylesheet" href="css/story.css">
+  <link rel="stylesheet" href="css/nav.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the story</a>
+
+  <!-- ===== Shared header (styles in nav.css, phone menu in nav.js) ===== -->
+  <header class="topbar site-header" id="topbar">
+    <a class="logo" href="#top">THE WARNING<span></span></a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span>Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="#top" aria-current="page">Story</a></li>
+        <li><a class="nav-prompt" href="explore.html">Explore</a></li>
+        <li><a href="simulate.html">Simulate</a></li>
+        <li><a href="index-ne.html" lang="ne" hreflang="ne">नेपाली</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="top">
+
+    <!-- ===== 1. Hero: two alerts, two very different warning times ===== -->
+    <section class="chapter hero" id="main" aria-labelledby="hero-title">
+      <div class="phone hero-phone" aria-hidden="true">
+        <div class="phone-screen hero-screen">
+          <p class="phone-time">Nepal</p>
+          <div class="bubble bubble-advisory" id="hero-bubble">
+            <p class="bubble-from">Weather advisory <span class="bubble-when">25 Sep 2024</span></p>
+            <p>Heavy rain expected 26 to 29 September. Rivers may overflow.</p>
+          </div>
+          <div class="bubble bubble-alert" id="hero-bubble-2">
+            <p class="bubble-from">Flood alert <span class="bubble-when">26 Aug 2026, 09:15</span></p>
+            <p>River has crossed the danger level. Move to higher ground now.</p>
+          </div>
+          <!-- Warning takeover: after both messages, the screen dims and the danger
+               symbol (drawn in SVG, own design) fills the middle with "WARNING" below it -->
+          <div class="hero-warning" id="hero-warning">
+          <div class="hero-symbol" id="hero-symbol">
+            <span class="symbol-pulse"></span>
+            <svg viewBox="0 0 100 100">
+              <!-- Paper badge so the red sign shows on the red screen -->
+              <circle cx="50" cy="50" r="49" fill="#FFFFFF"/>
+              <!-- Red prohibition ring and slash (behind the skull) -->
+              <circle cx="50" cy="50" r="40" fill="none" stroke="#FF0000" stroke-width="8"/>
+              <line x1="22" y1="22" x2="78" y2="78" stroke="#FF0000" stroke-width="8"/>
+              <!-- Crossed bones -->
+              <g stroke="#000000" stroke-width="6" stroke-linecap="round">
+                <line x1="26" y1="74" x2="74" y2="34"/>
+                <line x1="26" y1="34" x2="74" y2="74"/>
+              </g>
+              <g fill="#000000">
+                <circle cx="24" cy="72" r="4"/><circle cx="28" cy="77" r="4"/>
+                <circle cx="76" cy="72" r="4"/><circle cx="72" cy="77" r="4"/>
+                <circle cx="24" cy="36" r="4"/><circle cx="28" cy="31" r="4"/>
+                <circle cx="76" cy="36" r="4"/><circle cx="72" cy="31" r="4"/>
+              </g>
+              <!-- Skull -->
+              <circle cx="50" cy="45" r="19" fill="#000000"/>
+              <rect x="39" y="52" width="22" height="16" rx="4" fill="#000000"/>
+              <!-- Eyes, nose and teeth cut out in paper colour -->
+              <g fill="#FFFFFF">
+                <circle cx="42" cy="46" r="5.5"/>
+                <circle cx="58" cy="46" r="5.5"/>
+                <path d="M50 52 l-3 6 h6 z"/>
+              </g>
+              <g stroke="#FFFFFF" stroke-width="1.5">
+                <line x1="45" y1="61" x2="45" y2="67"/>
+                <line x1="50" y1="61" x2="50" y2="67"/>
+                <line x1="55" y1="61" x2="55" y2="67"/>
+              </g>
+            </svg>
+          </div>
+          <p class="warning-text">WARNING</p>
+          </div>
+        </div>
+        <div class="shadow"></div>
+      </div>
+      <p class="caption hero-caption">Illustrations based on Nepal's weather advisory of 25 September 2024 and the text alerts of 26 August 2026 described by the Kathmandu Post.</p>
+      <h1 id="hero-title" class="display hero-title">
+        <span class="hero-line">Three days'</span>
+        <span class="hero-line">warning. Then</span>
+        <span class="hero-line">thirty-eight</span>
+        <span class="hero-line">minutes.</span>
+      </h1>
+      <div class="intro">
+        <p class="line">In September 2024, Nepal's weather service warned of floods <strong>three days before the rain began.</strong> In August 2026, when a glacier collapsed above the Trishuli River, the first text alerts arrived <strong>38 minutes after the collapse.</strong></p>
+        <p class="line">This story follows a flood from cause to damage: the warming behind it, the rain and ice that start it, the people and places in its path, and the warnings that reach them in time or too late. Two Nepali rivers are the case studies, <strong>one fed by monsoon rain and one by Himalayan ice.</strong> It is built around the UN's <strong>Sustainable Development Goal 13: Climate Action.</strong></p>
+      </div>
+    </section>
+
+    <!-- ===== 2. Warming stripes: one stripe per year, drawn as you scroll (js/stripes.js) ===== -->
+    <section class="chapter stripes" id="stripes" aria-labelledby="stripes-title">
+      <div class="stripes-pin">
+        <p class="part-pill">Part 1: A warming world</p>
+        <h2 id="stripes-title" class="display stripes-title">A century in a hundred stripes</h2>
+        <p class="stripes-lede">Each stripe below is one year of global temperature, from 1925 to 2025. Blue is cooler, red is warmer. <strong>Scroll to watch the century unfold.</strong></p>
+        <p class="stripes-readout" aria-live="off">
+          <span class="stripes-year" id="stripes-year">1925</span>
+          <span class="stripes-value" id="stripes-value">+0.00 °C</span>
+          <span class="stripes-base">above the 1880–1900 average</span>
+        </p>
+        <div class="stripes-frame">
+          <canvas id="stripes-canvas" role="img" aria-label="Warming stripes: one coloured stripe per year from 1925 to 2025. The stripes move from blues and pale colours in the early decades to deep reds in the last decade."></canvas>
+        </div>
+        <p class="stripes-caption" id="stripes-caption"><strong>1920s:</strong> the world is only slightly warmer than before industry.</p>
+        <button type="button" class="stripes-toggle" id="stripes-toggle" aria-expanded="false" aria-controls="stripes-table-wrap"><span class="tri" aria-hidden="true">&#9654;</span> <span class="lbl">Show the data by decade</span></button>
+        <p class="stripes-credit">Data: NASA GISTEMP v4 global annual temperature, re-based to the 1880–1900 average. Stripe design inspired by Ed Hawkins' "warming stripes".</p>
+      </div>
+      <div class="stripes-table-wrap" id="stripes-table-wrap" hidden>
+        <table class="stripes-table">
+          <caption>Global surface temperature by decade, °C above the 1880–1900 average. Source: NASA GISTEMP v4.</caption>
+          <thead><tr><th scope="col">Decade</th><th scope="col">Average</th><th scope="col">Warmest year</th></tr></thead>
+          <tbody id="stripes-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== 1c. Carbon dioxide: one big number (counts up in story.js) ===== -->
+    <section class="chapter big-number co2" aria-labelledby="co2-title">
+      <h2 id="co2-title" class="sr-only">How much carbon dioxide is in the air</h2>
+      <p class="number"><span aria-hidden="true"><span class="count-up" data-target="432">432</span><span class="unit">ppm</span></span><span class="sr-only">432 parts per million</span></p>
+      <p class="number-text">Carbon dioxide in the air in May 2026. Before industry it was about 280 parts per million, and it had been for thousands of years. <strong>It is now more than 50% higher.</strong></p>
+    </section>
+
+    <!-- ===== Part 2. Nepal feels it first ===== -->
+    <section class="chapter melting" aria-labelledby="melting-title">
+      <p class="part-pill">Part 2: Nepal feels it first</p>
+      <h2 id="melting-title" class="display section-title">The roof of the world is melting</h2>
+      <p class="subhead">Nepal produces a tiny share of the world's emissions, but its mountains are warming, and its glaciers are going.</p>
+      <p class="number times"><span aria-hidden="true"><span>2</span><span class="unit">&times;</span></span><span class="sr-only">Twice as fast</span></p>
+      <p class="number-caption">Himalayan glaciers are losing ice <strong>twice as fast</strong> as they were before 2000.</p>
+      <div class="cards ice-cards">
+        <div class="card"><span class="status">Warming</span><h3>+0.056 °C a year</h3><p>Nepal's average maximum temperature, 1971 to 2014. The rise was fastest in the high Himalaya.</p></div>
+        <div class="card"><span class="status">Ice</span><h3>4.29 km³ a year</h3><p>Glacier ice Nepal loses every year.</p></div>
+        <div class="card"><span class="status">Ice line</span><h3>+20 m a decade</h3><p>The height above which glaciers build up ice is climbing the mountains.</p></div>
+        <div class="card"><span class="status risk">Lakes</span><h3>21 dangerous</h3><p>Glacial lakes in Nepal that could burst, out of more than 2,000 mapped.</p></div>
+      </div>
+      <p class="melting-text">By 2100, high emissions could remove <strong>70 to 80% of Himalayan glacier ice.</strong> Holding warming to 1.5 °C could limit that to about 30%. What happens in the Himalaya depends on what the rest of the world does.</p>
+    </section>
+
+    <!-- ===== Part 3. From ice to valley: follow a river downhill (profile drawn in story.js) ===== -->
+    <section class="chapter journey" aria-labelledby="journey-title">
+      <p class="part-pill">Part 3: From ice to valley</p>
+      <h2 id="journey-title" class="display section-title">Follow a river downhill</h2>
+      <p class="subhead">What happens high in the mountains changes how much water reaches the valleys below, and when it arrives.</p>
+      <div class="journey-split">
+        <div class="journey-sticky">
+          <svg id="profile-svg" viewBox="0 0 600 300" role="img" aria-label="A side view of a Himalayan river, from a snow-capped glacier and a glacial lake at the top left, down steep slopes past villages, a bridge and a hydropower dam, to farmland at the bottom right. A monsoon rain cloud hangs over the middle slopes."></svg>
+        </div>
+        <div class="journey-steps">
+          <article class="journey-step" data-stop="0">
+            <h3>Where the river begins</h3>
+            <p>Imagine following a river downhill from the Himalaya. Near its source, snow and ice release water as temperatures rise. Nepal's weather service found that <strong>the high Himalayan districts warmed fastest</strong> between 1971 and 2014, and the lowland Tarai the least.</p>
+          </article>
+          <article class="journey-step" data-stop="1">
+            <h3>More water now, less later</h3>
+            <p>Glaciers store water as ice. As they shrink, they can release more meltwater for a time. Over the longer term, there is less ice left to feed rivers during warm or dry periods. The effect varies from river to river, because rain, seasonal snow and glaciers each supply different amounts of water.</p>
+            <p>Across the Hindu Kush Himalaya, which includes Nepal, glaciers disappeared <strong>65% faster in 2011 to 2020</strong> than in the decade before.</p>
+          </article>
+          <article class="journey-step" data-stop="2">
+            <h3>A lake that can burst</h3>
+            <p>As a glacier retreats, meltwater can collect in a lake held back by loose rock and ice. If that natural barrier gives way, water rushes downstream. In July 2025, a glacial lake in Tibet burst into the river that becomes the Trishuli.</p>
+            <p><strong>A growing lake shows how conditions have changed. Its size alone cannot tell us when it might burst.</strong></p>
+          </article>
+          <article class="journey-step" data-stop="3">
+            <h3>Who lives downstream</h3>
+            <p>Farther down, the river passes villages, farms, bridges and hydropower stations. How much damage a flood does depends on its size, <strong>who and what lies in its path</strong>, and how much warning people receive.</p>
+          </article>
+          <article class="journey-step" data-stop="4">
+            <h3>A different kind of flood</h3>
+            <p>Heavy monsoon rain causes floods in a different way. Rain falling hard on steep slopes can push rivers over their banks within hours. <strong>That is the story of the Bagmati</strong>, the river that runs through Kathmandu.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Seen from space: drag to compare 1989 and 2019 (js/compare.js) ===== -->
+    <section class="chapter space" aria-labelledby="space-title">
+      <h2 id="space-title" class="display section-title">Seen from space</h2>
+      <p class="subhead">Imja Lake, in Nepal's Everest region, did not exist in the 1960s. Drag the slider to compare the same view in 1989 and 2019.</p>
+      <figure class="compare" id="compare">
+        <div class="compare-frame">
+          <img class="compare-before" src="https://svs.gsfc.nasa.gov/vis/a000000/a004800/a004834/1989_480x320.jpg" width="480" height="320" alt="Satellite image of Imja Lake in 1989: a small lake, outlined in blue, at the foot of a grey, debris-covered glacier." loading="lazy">
+          <img class="compare-after" src="https://svs.gsfc.nasa.gov/vis/a000000/a004800/a004834/2019_480x320.jpg" width="480" height="320" alt="Satellite image of Imja Lake in 2019: the outlined lake is now several times longer, stretching up the valley where the glacier used to be." loading="lazy">
+          <span class="compare-handle" aria-hidden="true"></span>
+          <span class="compare-tag left" aria-hidden="true">1989</span>
+          <span class="compare-tag right" aria-hidden="true">2019</span>
+        </div>
+        <label class="compare-label" for="compare-range">Move the line: 1989 is on the left, 2019 on the right</label>
+        <input type="range" id="compare-range" min="0" max="100" value="50" aria-valuetext="Half 1989, half 2019">
+        <figcaption class="caption">Landsat images of Imja Lake, 1989 and 2019. NASA reports the lake has grown to three times its length since 1990. Imja Lake drains to the Koshi, not the Trishuli, but the same process is at work across the Himalaya. <strong>A bigger lake shows how conditions have changed; it cannot tell us when the lake might burst.</strong> Images: NASA Scientific Visualization Studio, using Landsat data from the U.S. Geological Survey and NASA.</figcaption>
+      </figure>
+    </section>
+
+    <!-- ===== Part 3b. Map: where the floods hit, with loss pop-ups (drawn in story.js) ===== -->
+    <section class="chapter map" aria-labelledby="map-title">
+      <h2 id="map-title" class="display section-title">Where the floods hit</h2>
+      <div class="map-frame">
+        <svg id="map-svg" viewBox="0 0 1000 700" role="img" aria-label="Map of central Nepal. The Trishuli River runs south-west from the Tibetan border through Rasuwa and Nuwakot to Devghat. A diamond near the border marks the glacier collapse of August 2026. To the east, the Bagmati River runs south through Kathmandu."></svg>
+      </div>
+      <p class="caption">River courses are simplified and positions approximate. Not for navigation.</p>
+      <p class="map-text">The <strong>Trishuli</strong> comes down from the mountains on the Tibetan border, fed by snow and glaciers as well as rain. The <strong>Bagmati</strong> starts in the hills just above Kathmandu and depends on the monsoon. <strong>Warmer air holds more moisture, so when it rains, it can rain harder.</strong> And warmer mountains hold their ice less tightly.</p>
+    </section>
+
+    <!-- ===== Part 3c. Rain floods and ice floods: sticky phone story ===== -->
+    <section class="chapter device-story" aria-labelledby="rivers-title">
+      <h2 id="rivers-title" class="display section-title">Rain floods and ice floods</h2>
+      <div class="split">
+        <div class="sticky-col">
+          <div class="toggle" id="river-toggle" role="group" aria-label="Show a river" data-active="bagmati">
+            <button type="button" data-side="bagmati" class="active" aria-pressed="true">Bagmati: rain</button>
+            <button type="button" data-side="trishuli" aria-pressed="false">Trishuli: ice</button>
+          </div>
+          <div class="phone story-phone" aria-hidden="true">
+            <div class="phone-screen" id="story-screens"><!-- screens built in story.js --></div>
+            <div class="shadow"></div>
+          </div>
+        </div>
+        <div class="text-col">
+          <article class="step" data-screen="0" data-side="bagmati">
+            <h3>A monsoon river</h3>
+            <p>The Bagmati starts in the hills above Kathmandu and runs through the heart of the city. For most of the year it is low. Then the monsoon arrives: across South Asia, <strong>70 to 80% of the year's rain falls between June and September.</strong></p>
+          </article>
+          <article class="step" data-screen="1" data-side="bagmati">
+            <h3>28 September 2024</h3>
+            <p>After two days of extreme rain, the Bagmati rose <strong>2.2 metres above its danger mark</strong>. Whole neighbourhoods in southern Kathmandu went under water.</p>
+          </article>
+          <article class="step" data-screen="2" data-side="trishuli">
+            <h3>A river fed by ice</h3>
+            <p>The Trishuli starts across the border in Tibet and enters Nepal in Rasuwa district. It runs through Nuwakot and joins the Kali Gandaki at Devghat to form the Narayani. <strong>The monsoon swells it too, but it also carries what melts high above.</strong></p>
+          </article>
+          <article class="step" data-screen="3" data-side="trishuli">
+            <h3>July 2025</h3>
+            <p>A glacial lake burst in Tibet, and the flood swept down the Bhotekoshi, the Trishuli's upper river, into Nepal. <strong>There was no rain to forecast.</strong> A year later, the same river would carry something far worse.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Part 3d. Big number: rain in Kathmandu (counts up in story.js) ===== -->
+    <section class="chapter big-number" aria-labelledby="number-title">
+      <h2 id="number-title" class="sr-only">How much rain fell</h2>
+      <p class="number"><span aria-hidden="true"><span class="count-up" data-target="322">322</span><span class="unit">mm</span></span><span class="sr-only">322 millimetres</span></p>
+      <p class="number-text">Rain recorded in parts of Kathmandu over two days in September 2024. That is <strong>about a fifth of the valley's average rainfall for an entire year.</strong> On 28 September, 25 weather stations in 14 districts set new 24-hour rainfall records, 11 of them in the Kathmandu Valley.</p>
+    </section>
+
+    <!-- ===== 4. Parallax collage ===== -->
+    <section class="chapter collage" aria-labelledby="collage-title">
+      <div class="contours" aria-hidden="true"></div>
+      <div class="fragments" aria-hidden="true">
+        <div class="frag" data-speed="1.6" data-rot="-4" style="--x:6%;--y:4%"><span class="tag">Rain gauge</span><b>240 mm</b> in 24 hours</div>
+        <div class="frag" data-speed="0.8" data-rot="3" style="--x:62%;--y:2%"><span class="tag">River level</span>Above danger mark</div>
+        <div class="frag" data-speed="2.2" data-rot="-2" style="--x:38%;--y:16%"><span class="tag">Road</span>Highway blocked by landslide</div>
+        <div class="frag field" data-speed="1.1" data-rot="2" style="--x:74%;--y:28%"><span class="tag">Your area</span><span class="input">Nuwakot</span></div>
+        <div class="frag" data-speed="1.9" data-rot="5" style="--x:10%;--y:36%"><span class="tag">Flood alert</span>Trishuli River</div>
+        <div class="frag" data-speed="0.6" data-rot="-6" style="--x:48%;--y:44%"><span class="tag">Schools</span>Closed until further notice</div>
+        <div class="frag" data-speed="1.4" data-rot="1" style="--x:80%;--y:58%"><span class="tag">Satellite image</span>Glacial lake, same season, 10 years apart</div>
+        <div class="frag" data-speed="2.4" data-rot="-3" style="--x:4%;--y:66%"><span class="tag">Soil</span>Saturated</div>
+        <div class="frag" data-speed="1" data-rot="4" style="--x:34%;--y:74%"><span class="tag">Forecast</span>Flow rising for 3 days</div>
+        <div class="frag" data-speed="1.7" data-rot="-5" style="--x:66%;--y:84%"><span class="tag">Message</span>Move to higher ground</div>
+      </div>
+      <div class="collage-text">
+        <h2 id="collage-title" class="display">Every flood is data first</h2>
+        <p>Long before water reaches a street, it is a number: millimetres in a rain gauge, centimetres on a river post, cubic metres per second in a forecast model. <strong>The question is whether anyone reads those numbers in time.</strong></p>
+      </div>
+    </section>
+
+    <!-- ===== 7. Laptop narrative ===== -->
+    <section class="chapter laptop-story" aria-labelledby="laptop-title">
+      <h2 id="laptop-title" class="display section-title">How a warning is made</h2>
+      <div class="laptop-track" id="laptop-track">
+        <div class="laptop-sticky">
+          <div class="laptop" aria-hidden="true">
+            <div class="laptop-screen">
+              <svg id="laptop-chart" viewBox="0 0 400 220"></svg>
+            </div>
+            <div class="laptop-base"></div>
+            <div class="shadow wide"></div>
+          </div>
+          <ol class="sentences" id="sentences">
+            <li>Rain falls on the hills above the valley.</li>
+            <li>Gauges on the ground and satellites in orbit measure it.</li>
+            <li>A computer model turns that rain into a forecast of river flow.</li>
+            <li>The forecast crosses a line the river rarely reaches.</li>
+            <li>An alert goes out, days before the water arrives.</li>
+          </ol>
+        </div>
+      </div>
+      <p class="conclusion">That is exactly what the explorer on this site does, in miniature.</p>
+      <div class="alerts">
+        <div class="alert"><span class="tag">Bagmati</span>Unusually high flow forecast in 3 days</div>
+        <div class="alert"><span class="tag">Trishuli</span>Extreme flow forecast on Thursday</div>
+        <div class="alert"><span class="tag">Reminder</span>Follow official warnings from DHM Nepal</div>
+      </div>
+      <p class="caption center">Example alerts from this educational demonstration. Not real warnings.</p>
+    </section>
+
+    <!-- ===== 5. Name reveal ===== -->
+    <section class="chapter reveal-name" aria-labelledby="name-title">
+      <p class="setup">The gap between a flood and a disaster has a name.</p>
+      <h2 id="name-title" class="name">
+        <span class="name-outline" aria-hidden="true">Warning</span>
+        <span class="name-fill">Warning</span>
+      </h2>
+      <p class="subhead">A warning only works if it arrives early, reaches people, and tells them what to do.</p>
+      <div class="prose">
+        <p>In 2024 the warning arrived early. Even so, the floods and landslides killed <strong>at least 224 people across Nepal</strong>, including dozens in the Kathmandu Valley.</p>
+        <p>Experts pointed to more than the rain. Homes and roads built close to rivers, with poor drainage, turned high water into destruction. <strong>A forecast cannot move a house.</strong></p>
+      </div>
+    </section>
+
+    <!-- ===== What a warning can and cannot tell you ===== -->
+    <section class="chapter knowing" aria-labelledby="knowing-title">
+      <h2 id="knowing-title" class="display section-title">What does a warning tell you?</h2>
+      <p class="subhead">Two kinds of information are easy to mix up. One tells you how the mountains are changing. The other tells you what to do today.</p>
+      <div class="knowing-grid">
+        <article class="know-card know-long">
+          <span class="status">Over decades</span>
+          <h3>Long-term change</h3>
+          <p>Warming stripes, local temperature records, and satellite images of the same glacier taken in the same season, years apart.</p>
+          <p class="know-label">It can tell you</p>
+          <p>How conditions have changed, and which valleys may be getting riskier.</p>
+          <p class="know-label">It cannot tell you</p>
+          <p>When a particular lake will burst, or which day a river will flood.</p>
+        </article>
+        <article class="know-card know-now">
+          <span class="status risk">Right now</span>
+          <h3>An official warning</h3>
+          <p>Issued in Nepal by the Department of Hydrology and Meteorology (DHM) and local authorities.</p>
+          <p class="know-label">It can tell you</p>
+          <p>Which places are affected, when the warning applies, and what to do.</p>
+          <p class="know-label">It cannot tell you</p>
+          <p>Whether climate change caused this particular flood.</p>
+        </article>
+      </div>
+      <h3 class="gap-title">How much time did people have?</h3>
+      <ol class="gap-row">
+        <li><b>Alert sent</b>The time a message left the system.</li>
+        <li><b>Alert received</b>The time it reached someone's phone, siren or neighbour.</li>
+        <li><b>Water arrives</b>The time the flood reached that village.</li>
+      </ol>
+      <p class="prose">Records often show only when an alert was sent. <strong>The time a community really had to act runs from the moment people received the warning to the moment the water arrived.</strong></p>
+    </section>
+
+    <!-- ===== Part 4. When the ice breaks: the morning of 26 August 2026 (timeline in story.js) ===== -->
+    <section class="chapter icebreak" aria-labelledby="icebreak-title">
+      <p class="part-pill">Part 4: When the ice breaks</p>
+      <h2 id="icebreak-title" class="display section-title">Then came 26 August 2026</h2>
+      <p class="subhead">There was no rain to forecast. At 8:37 in the morning, a huge slab of glacier ice and rock broke away high above Rasuwa district, near the Nepal–China border.</p>
+      <ol class="clock-steps" id="clock-steps">
+        <li class="clock-step"><time class="clock" datetime="2026-08-26T08:37+05:45">08:37</time><p>The glacier collapses. Seismometers pick up the shock, but at first it looks like an earthquake.</p></li>
+        <li class="clock-step"><time class="clock" datetime="2026-08-26T09:00+05:45">09:00</time><p>Rasuwa's district office tells the Department of Hydrology and Meteorology, 23 minutes after the collapse.</p></li>
+        <li class="clock-step"><time class="clock" datetime="2026-08-26T09:10+05:45">09:10</time><p>Downstream in Nuwakot, a headteacher receives four warnings from different people within a few minutes.</p></li>
+        <li class="clock-step"><time class="clock" datetime="2026-08-26T09:15+05:45">09:15</time><p>Text alerts are sent to phones in Rasuwa, Nuwakot, Dhading and Chitwan: <strong>38 minutes after the collapse.</strong></p></li>
+      </ol>
+      <p class="caption">This timeline shows when alerts were sent. To know how much time each community had, you would also need to know when people received them and when the water reached them.</p>
+      <div class="prose aftermath">
+        <p>The flood tore down the Bhotekoshi and Trishuli rivers. By 7 October, <strong>at least 1,455 people had been killed</strong> and more than 5,000 were still missing. The UN called it Nepal's deadliest natural disaster since the 2015 earthquake.</p>
+        <blockquote class="callout"><p>Downstream, warnings did save lives. Rajendra Dawadi, headteacher of Tribhuvan Trishuli Secondary School in Nuwakot, moved about 900 pupils uphill and turned the school buses around. He said that ten minutes later, none of them would have survived.</p></blockquote>
+        <p>Scientists found that warming had thinned the glacier and thawed the frozen ground holding the mountain together, <strong>making the collapse more likely.</strong> A year earlier, in July 2025, a glacial lake in Tibet had burst into the same river.</p>
+        <p><a class="text-link" href="#sources">Read the sources on Nepal's floods, 2024 to 2026 <span aria-hidden="true">&#8594;</span></a></p>
+      </div>
+    </section>
+
+    <!-- ===== Part 4b. The first days: storyboard from news reports including the BBC (motion in story.js) ===== -->
+    <section class="chapter storyboard" aria-labelledby="sb-title">
+      <div class="sb-head">
+        <h2 id="sb-title" class="display section-title">The first days</h2>
+        <p class="subhead">How the disaster unfolded in the days after the collapse, from news reports including the BBC. These were the first counts; the toll kept rising for weeks.</p>
+        <p class="sb-hint" aria-hidden="true">Scroll sideways through the five frames <span>&#8594;</span></p>
+      </div>
+      <div class="sb-viewport">
+        <div class="sb-track">
+          <article class="sb-frame sb-life">
+            <p class="sb-num" aria-hidden="true">01</p>
+            <h3 class="sb-kicker">The disaster</h3>
+            <p class="sb-stat"><b>579</b><span>confirmed dead by Friday 28 August</span></p>
+            <p class="sb-body">A wall of water and mud tore down the valley. Two days after the collapse, Nepal's disaster authority had confirmed 579 deaths, and <strong>nearly 2,000 people were still missing.</strong></p>
+            <p class="sb-src">Source: <a href="https://pbs.org/newshour/show/devastating-scale-of-himalayan-floods-comes-into-focus-as-rescuers-arrive" target="_blank" rel="noopener">PBS NewsHour, citing Nepal's disaster authority</a></p>
+          </article>
+          <article class="sb-frame sb-cause">
+            <p class="sb-num" aria-hidden="true">02</p>
+            <h3 class="sb-kicker">The cause</h3>
+            <p class="sb-stat"><b>7,000 m+</b><span>where BBC analysis traced the collapse</span></p>
+            <p class="sb-body">Scientists traced the trigger to a glacier collapsing high in the mountains, possibly with a slab of bedrock giving way beneath it. <strong>Ice, rock and water surged down into the Trishuli.</strong> Some reports put the glacier lower, near 5,200 metres.</p>
+            <p class="sb-src">Source: <a href="https://www.ynetnews.com/article/rjvxvfjdfl" target="_blank" rel="noopener">BBC drone analysis, via Ynet; Al Jazeera</a></p>
+          </article>
+          <article class="sb-frame sb-risk">
+            <p class="sb-num" aria-hidden="true">03</p>
+            <h3 class="sb-kicker">The risk now</h3>
+            <p class="sb-stat"><b>2.5 million m³</b><span>of water held back by landslide debris</span></p>
+            <p class="sb-body">Debris dammed a river on the Chinese side and a barrier lake formed behind it. Chinese authorities warned it could breach and <strong>send a second flood downstream.</strong></p>
+            <p class="sb-src">Source: <a href="https://bdnews24.com/world/south-asia/e08c77877fd6" target="_blank" rel="noopener">Reuters, via bdnews24</a></p>
+          </article>
+          <article class="sb-frame sb-rescue">
+            <p class="sb-num" aria-hidden="true">04</p>
+            <h3 class="sb-kicker">Rescue</h3>
+            <p class="sb-stat"><b>90,000</b><span>people likely affected, said the Red Cross</span></p>
+            <p class="sb-body">Helicopters and specialist ground teams worked through deep mud and unstable slopes to reach people who were cut off. It was described as <strong>one of Nepal's worst disasters since the 2015 earthquake.</strong></p>
+            <p class="sb-src">Source: <a href="https://cbsnews.com/news/nepal-flood-rescue-efforts-death-toll" target="_blank" rel="noopener">CBS News, citing the Red Cross</a></p>
+          </article>
+          <article class="sb-frame sb-ready">
+            <p class="sb-num" aria-hidden="true">05</p>
+            <h3 class="sb-kicker">Being ready</h3>
+            <p class="sb-stat"><b>38 min</b><span>from the collapse to the first text alert</span></p>
+            <p class="sb-body">Some mountain events are hard to predict, but experts said better early warning is urgent. <strong>As the climate warms, scientists expect disasters like this to happen more often.</strong></p>
+            <p class="sb-src">Source: <a href="https://kathmandupost.com/national/2026/09/02/nepal-sent-its-disaster-alert-38-minutes-after-the-glacier-collapse-it-wasn-t-enough" target="_blank" rel="noopener">Kathmandu Post, 2 Sep 2026</a></p>
+          </article>
+        </div>
+      </div>
+      <div class="sb-progress" aria-hidden="true"><span></span></div>
+      <p class="sb-after">By 7 October, at least 1,455 people had died and more than 5,000 were still missing.</p>
+    </section>
+
+    <!-- ===== Part 5. Weighing the evidence: has climate change caused more floods? ===== -->
+    <section class="chapter evidence" aria-labelledby="evidence-title">
+      <p class="part-pill">Part 5: Weighing the evidence</p>
+      <h2 id="evidence-title" class="display section-title">Is climate change causing more floods?</h2>
+      <p class="subhead">Count Nepal's recorded floods and flood deaths and the numbers go up. But a rising count is not proof on its own.</p>
+      <p class="prose">At least three different things could make the recorded numbers rise, and a flood count cannot tell them apart:</p>
+      <div class="evidence-panels">
+        <article class="panel-card"><p class="panel-num" aria-hidden="true">1</p><h3>The hazard changed</h3><p>Heavier rain, higher river flows or more melt. Checking this needs long-running gauges that measured the same way the whole time.</p></article>
+        <article class="panel-card"><p class="panel-num" aria-hidden="true">2</p><h3>More people in harm's way</h3><p>More homes, roads and hydropower built on riverbanks. A flood of the same size then does more damage.</p></article>
+        <article class="panel-card"><p class="panel-num" aria-hidden="true">3</p><h3>More gets counted</h3><p>More gauges and better reporting mean more floods reach the records, especially smaller ones.</p></article>
+      </div>
+      <h3 class="findings-title">What the evidence does show</h3>
+      <ul class="findings">
+        <li class="finding"><b>+0.056 °C a year</b><p>Rise in Nepal's average maximum temperature, 1971 to 2014. Over the same period there was no clear nationwide trend in total rainfall.</p><p class="src">Department of Hydrology and Meteorology, 2017</p></li>
+        <li class="finding"><b>65% faster</b><p>Hindu Kush Himalaya glaciers disappeared 65% faster in 2011 to 2020 than in the previous decade.</p><p class="src">ICIMOD, 2023</p></li>
+        <li class="finding"><b>About 10%</b><p>Climate change made the rainfall behind Nepal's September 2024 floods about 10% more intense.</p><p class="src">World Weather Attribution, 2024</p></li>
+        <li class="finding"><b>More likely</b><p>Warming made the August 2026 glacier collapse above the Trishuli more likely, by thinning the ice and thawing frozen ground.</p><p class="src">World Weather Attribution, 2026</p></li>
+      </ul>
+      <p class="honest">The honest summary: recorded flood impacts have risen, and warming is making some hazards worse. Flood counts alone cannot tell us how much of the rise is due to climate change.</p>
+    </section>
+
+    <!-- ===== 8. Statement ===== -->
+    <section class="chapter statement" aria-labelledby="statement-title">
+      <h2 id="statement-title" class="display">Who gets warned first?</h2>
+      <p class="subhead">In Nepal, the Department of Hydrology and Meteorology measures the rivers and sets the warning and danger levels for each gauge.</p>
+      <div class="prose">
+        <p>DHM publishes live river levels on its website, and Nepal's BIPAD disaster portal brings readings and alerts together in one place. But <strong>downloading the data means filling in a request form</strong>, and much of what a website like this can show comes from a global computer model instead.</p>
+        <p>Open data is how researchers, journalists, apps and neighbours <strong>build their own tools on top of official warnings, without replacing them.</strong> Any tool should show where each number came from and when it was measured, and say so plainly when data is missing.</p>
+      </div>
+    </section>
+
+    <!-- ===== 9. Comparison grid ===== -->
+    <section class="chapter grid-section" aria-labelledby="grid-title">
+      <h2 id="grid-title" class="display section-title">Side by side</h2>
+      <div class="group">
+        <h3 class="group-title">Bagmati: Kathmandu</h3>
+        <div class="cards">
+          <div class="card"><span class="status">Flood season</span><h4>June to September</h4><p>The summer monsoon.</p></div>
+          <div class="card"><span class="status">Main cause</span><h4>Intense rain</h4><p>Short, extreme downpours on steep slopes and a crowded valley floor.</p></div>
+          <div class="card"><span class="status">Warning time</span><h4>Days</h4><p>Rain can be forecast. In 2024, the advisory came three days ahead.</p></div>
+        </div>
+      </div>
+      <div class="group">
+        <h3 class="group-title">Trishuli: Rasuwa to Devghat</h3>
+        <div class="cards">
+          <div class="card"><span class="status">Flood season</span><h4>Monsoon, plus melt</h4><p>Summer rain adds to snow and glacier melt from the mountains.</p></div>
+          <div class="card"><span class="status">Main cause</span><h4>Rain, ice and lakes</h4><p>Monsoon floods, and sudden floods from bursting glacial lakes or collapsing ice.</p></div>
+          <div class="card"><span class="status">Warning time</span><h4>Minutes</h4><p>In August 2026, the first text alerts went out 38 minutes after the collapse.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SDGs: the goals behind the project ===== -->
+    <section class="chapter sdgs" aria-labelledby="sdg-title">
+      <p class="part-pill">Part 6: What now</p>
+      <h2 id="sdg-title" class="display section-title">The goals behind this project</h2>
+      <p class="subhead">In 2015, every UN member state agreed 17 Sustainable Development Goals for 2030. This project responds to three of them.</p>
+      <div class="sdg-cards">
+        <article class="sdg-card" style="--sdg:#3f7e44">
+          <p class="sdg-num">13</p>
+          <h3>Climate Action</h3>
+          <p><strong>Target 13.1</strong> asks every country to become more resilient to climate-related hazards and disasters. <strong>Target 13.3</strong> calls for better awareness, education and early warning.</p>
+          <p class="sdg-here">Here: the story separates long-term climate evidence from immediate warnings, and points readers to DHM for official ones.</p>
+        </article>
+        <article class="sdg-card" style="--sdg:#fd9d24">
+          <p class="sdg-num">11</p>
+          <h3>Sustainable Cities and Communities</h3>
+          <p><strong>Target 11.5</strong> aims to cut the number of people killed or affected by disasters, including water-related disasters.</p>
+          <p class="sdg-here">Here: Kathmandu on the Bagmati and the towns along the Trishuli show who and what lies in a flood's path.</p>
+        </article>
+        <article class="sdg-card" style="--sdg:#19486a">
+          <p class="sdg-num">17</p>
+          <h3>Partnerships for the Goals</h3>
+          <p><strong>Target 17.18</strong> aims to make high-quality, timely and reliable data far more available, especially in developing countries.</p>
+          <p class="sdg-here">Here: the site shows how hard Nepal's river data is to download, and uses a global open model to fill the gap.</p>
+        </article>
+      </div>
+      <p class="caption">Read more about the goals at <a href="https://sdgs.un.org/goals">sdgs.un.org/goals</a>.</p>
+    </section>
+
+    <!-- ===== 11. Closing ===== -->
+    <section class="chapter closing" id="closing" aria-labelledby="closing-title">
+      <p class="closing-statement">Floods are not new. What is changing is <strong>how warm the air is</strong>, <strong>how fast the ice is melting</strong>, <strong>how close we build to rivers</strong>, and <strong>who can see the warning coming.</strong></p>
+      <h2 id="closing-title" class="display">What would you do with thirty-eight minutes?</h2>
+      <ul class="ctas">
+        <li><a href="explore.html">Explore both rivers live <span class="arrow" aria-hidden="true">&#8594;</span></a></li>
+        <li><a href="#sources">Read the research and sources <span class="arrow" aria-hidden="true">&#8594;</span></a></li>
+        <li><a href="https://www.dhm.gov.np/">Official warnings in Nepal (DHM) <span class="arrow" aria-hidden="true">&#8594;</span></a></li>
+        <li><a href="https://bipadportal.gov.np/">Nepal's disaster portal (BIPAD) <span class="arrow" aria-hidden="true">&#8594;</span></a></li>
+      </ul>
+    </section>
+  </main>
+
+  <!-- ===== 12. Footer ===== -->
+  <footer class="footer">
+    <p>Last updated 16 November 2026. A student project for Creative &amp; Physical Computing, UWE Bristol. Educational demonstration only, not a warning service.</p>
+    <h2 id="sources">Sources and research</h2>
+    <ul class="sources">
+      <li>Text alerts 38 minutes after the 26 August 2026 glacier collapse above the Trishuli River: <a href="https://kathmandupost.com/national/2026/09/02/nepal-sent-its-disaster-alert-38-minutes-after-the-glacier-collapse-it-wasn-t-enough">Kathmandu Post, 2 September 2026</a>; background in <a href="https://en.wikipedia.org/wiki/2026_Nepal_floods">2026 Nepal floods (Wikipedia)</a>.</li>
+      <li>Global temperature, 1925 to 2025: <a href="https://data.giss.nasa.gov/gistemp/">NASA GISS Surface Temperature Analysis (GISTEMP v4)</a>, annual means, public domain. Re-based by this project from NASA's 1951–1980 average to the 1880–1900 average.</li>
+      <li>Warming stripes design: <a href="https://showyourstripes.info/">Ed Hawkins, University of Reading (#ShowYourStripes)</a>, CC BY 4.0. Redrawn here in code from NASA data.</li>
+      <li>Carbon dioxide of about 432 ppm in May 2026: <a href="https://phys.org/news/2026-06-annual-carbon-dioxide-peak-million.html">Phys.org / Scripps Institution of Oceanography, June 2026</a>; about 280 ppm before industry: <a href="https://www.climate.gov/news-features/understanding-climate/climate-change-atmospheric-carbon-dioxide">NOAA Climate.gov</a>.</li>
+      <li>Himalayan glaciers losing ice twice as fast since 2000: <a href="https://www.icimod.org/press-releases/hindu-kush-himalaya-glaciers-losing-ice-at-double-the-rate-since-2000-new-icimod-report-confirm/">ICIMOD, 18 March 2026</a>.</li>
+      <li>Nepal's average maximum temperature rising 0.056 °C a year, 1971–2014, with no significant nationwide rainfall trend: <a href="https://www.dhm.gov.np/uploads/climatic/467608975Observed%20Climate%20Trend%20Analysis%20Report_2017_Final.pdf">Department of Hydrology and Meteorology, Observed Climate Trend Analysis of Nepal (1971–2014), 2017</a>. Fastest warming in the high Himalaya and slowest in the Tarai: <a href="https://kathmandupost.com/national/2017/08/27/average-annual-temp-rose-by-0056-degree-celcius-in-the-past-4-decades">Kathmandu Post, 27 August 2017</a>.</li>
+      <li>Hindu Kush Himalaya glaciers disappearing 65% faster in 2011–2020 than the previous decade: <a href="https://hkh.icimod.org/hi-wise/media/press-release/">ICIMOD HI-WISE assessment press release, 20 June 2023</a>.</li>
+      <li>Ice loss of 4.29 km³ a year, and the equilibrium-line altitude rising about 20.66 m a decade: <a href="https://link.springer.com/article/10.1007/s10113-023-02142-y">Regional Environmental Change, 2023</a>.</li>
+      <li>21 potentially dangerous glacial lakes in Nepal: <a href="https://www.undp.org/nepal/press-releases/report-icimod-and-undp-identifies-potentially-dangerous-glacial-lakes-koshi-gandaki-and-karnali-river-basins">ICIMOD and UNDP, 2020</a>; more than 2,000 glacial lakes mapped: <a href="https://lib.icimod.org/records/adpwf-4xs49">ICIMOD inventory</a>.</li>
+      <li>Glacier loss by 2100 under different emissions: <a href="https://hkh.icimod.org/hi-wise/ice/">ICIMOD, HI-WISE</a>.</li>
+      <li>Climate change made the rainfall behind the September 2024 floods about 10% more intense (World Weather Attribution): <a href="https://www.climatecentre.org/14645/climate-change-made-downpours-behind-deadly-nepal-floods-10-more-intense-study/">Red Cross Red Crescent Climate Centre, 17 October 2024</a>.</li>
+      <li>New 24-hour rainfall records at 25 stations in 14 districts on 28 September 2024, 11 in the Kathmandu Valley: <a href="https://dhm.gov.np/uploads/dhm/downloads/Situational_Report_on_Extreme_Precipitation_and_Flooding_Event_of_27-29_September_2024.pdf">DHM situational report on the 27–29 September 2024 event</a>.</li>
+      <li>Times on 26 August 2026 (collapse at 08:37, district office 23 minutes later, text alerts at 09:15): <a href="https://kathmandupost.com/national/2026/09/02/nepal-sent-its-disaster-alert-38-minutes-after-the-glacier-collapse-it-wasn-t-enough">Kathmandu Post, 2 September 2026</a>. Flood on the Bhotekoshi: <a href="https://kathmandupost.com/national/2026/08/26/ice-avalanche-debris-lake-may-have-triggered-bhotekoshi-flood">Kathmandu Post, 26 August 2026</a>.</li>
+      <li>At least 1,455 dead and 5,285 missing as of 7 October 2026: <a href="https://www.usnews.com/news/world/articles/2026-10-07/nepal-ends-search-for-thousands-of-flood-victims-as-family-reactions-range-from-anger-to-relief">Associated Press, via US News, 7 October 2026</a>. Deadliest since the 2015 earthquake: <a href="https://news.un.org/en/story/2026/08/1168233">UN News, August 2026</a>.</li>
+      <li>The first days after the collapse: 579 confirmed dead and nearly 2,000 missing by 28 August 2026: <a href="https://pbs.org/newshour/show/devastating-scale-of-himalayan-floods-comes-into-focus-as-rescuers-arrive">PBS NewsHour</a>. Barrier lake above 2.5 million cubic metres: <a href="https://bdnews24.com/world/south-asia/e08c77877fd6">Reuters, via bdnews24</a>. About 90,000 people affected (Red Cross): <a href="https://cbsnews.com/news/nepal-flood-rescue-efforts-death-toll">CBS News</a>. Collapse traced above 7,000 m by BBC analysis of drone footage: <a href="https://www.ynetnews.com/article/rjvxvfjdfl">Ynet</a>; glacier near 5,200 m: <a href="https://aljazeera.com/news/2026/8/30/death-toll-nears-800-after-himalayan-glacier-collapse">Al Jazeera, 30 August 2026</a>. Storyboard also based on a BBC News video report.</li>
+      <li>The Nuwakot headteacher (BBC interview): <a href="https://ca.news.yahoo.com/head-teacher-evacuated-900-children-161117218.html">Yahoo News, August 2026</a>.</li>
+      <li>Warming made the collapse more likely; early seismic readings resembled an earthquake: <a href="https://www.worldweatherattribution.org/rapid-warming-in-the-himalaya-exacerbates-geohazard-cascades-beyond-adaptation-limits/">World Weather Attribution, 17 September 2026</a>; <a href="https://www.pbs.org/newshour/science/climate-change-made-deadly-nepal-glacier-and-rock-collapse-more-likely-analysis-finds">PBS News</a>.</li>
+      <li>Imja Lake in 1989 and 2019, and the lake growing to three times its length since 1990: <a href="https://svs.gsfc.nasa.gov/4834">NASA Scientific Visualization Studio, "First Global Survey of Glacial Lakes Shows 30-Years of Dramatic Growth" (2020)</a>, Landsat data courtesy of the U.S. Geological Survey and NASA; <a href="https://www.nasa.gov/press-release/global-survey-using-nasa-data-shows-dramatic-growth-of-glacial-lakes">NASA press release, 31 August 2020</a>. The images load from NASA's website.</li>
+      <li>Glacial lake outburst in Tibet flooding the Bhotekoshi, July 2025: <a href="https://kathmandupost.com/province-no-3/2025/07/11/supraglacial-lake-outburst-in-tibet-caused-bhotekoshi-flooding">Kathmandu Post, 11 July 2025</a>.</li>
+      <li>Weather advisory of 25 September 2024: <a href="https://reliefweb.int/report/nepal/npl-flood-09-2024-flood-and-landslide-2-2024-09-29">ReliefWeb flood and landslide report, 29 September 2024</a>.</li>
+      <li>322.2 mm of rain and the Bagmati 2.2 m above danger level (reported by Reuters): <a href="https://www.cnn.com/2024/09/30/asia/nepal-floods-kathmandu-climate-intl-hnk">CNN, 30 September 2024</a>.</li>
+      <li>240 mm at Kathmandu airport, monsoon share of rainfall, urban development: <a href="https://gulfnews.com/world/asia/nepal-surveys-flood-wreckage-as-death-toll-reaches-200-1.104249940">Gulf News / AFP</a>.</li>
+      <li>224 deaths (IFRC): <a href="https://www.adrc.asia/view_disaster_en.php?Lang=en&amp;Key=2718">Asian Disaster Reduction Center</a>.</li>
+      <li>Kathmandu Valley average annual rainfall of 1,621 mm: <a href="https://www.sciencedirect.com/science/article/pii/S2666592125000435">ScienceDirect, 2025</a>.</li>
+      <li>River levels and warning and danger levels for each gauge: <a href="https://www.dhm.gov.np/hydrology/river-watch">DHM River Watch</a>. Disaster data in one place: <a href="https://bipadportal.gov.np/">BIPAD portal, Government of Nepal</a>.</li>
+      <li>River courses on the map: simplified and drawn by this project from approximate coordinates of towns along each river.</li>
+      <li>SDG targets 13.1, 13.3, 11.5 and 17.18: <a href="https://sdgs.un.org/goals">United Nations, Sustainable Development Goals</a>.</li>
+      <li>Animation: GSAP and ScrollTrigger (GreenSock), Lenis (darkroom.engineering). Typefaces: Anton and IBM Plex Sans (SIL Open Font Licence).</li>
+    </ul>
+    <p class="footer-nav"><a href="#top">Back to top</a> <a href="#sources">Research</a> <a href="explore.html">Explore the rivers</a> <a href="simulate.html">Simulations</a> <a href="index-ne.html" lang="ne" hreflang="ne">नेपाली</a></p>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/story.js"></script>
+  <script src="js/stripes.js"></script>
+  <script src="js/compare.js"></script>
+</body>
+</html>

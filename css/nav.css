@@ -1,0 +1,74 @@
+/* nav.css: the shared header used on every page (story and explorer).
+   Loaded after each page's own stylesheet, so it only defines what the header needs. */
+
+.site-header {
+  /* Palette: Warm paper, Deep ink, Slate, Mist, Atlantic blue (focus) */
+  --hdr-bg: #FFFFFF;
+  --hdr-text: #000000;
+  --hdr-dim: #4D4D4D;
+  --hdr-line: #D9D9D9;
+  --hdr-accent: #0000FF;
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  padding: 0.75rem clamp(1rem, 4vw, 2.5rem);
+  font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--hdr-text);
+}
+.site-header .logo {
+  font-family: "Anton", "Arial Narrow", Impact, sans-serif;
+  font-size: 1.3rem; letter-spacing: 0.01em; line-height: 1;
+  color: var(--hdr-text); text-decoration: none; white-space: nowrap;
+  display: inline-flex; align-items: center; min-height: 44px; /* a full-size tap target on phones */
+}
+.site-header .logo span { color: var(--hdr-dim); }
+
+.site-nav ul { list-style: none; display: flex; gap: 0.35rem; margin: 0; padding: 0; }
+.site-nav a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem;
+  border: 1px solid var(--hdr-line); border-radius: 999px;
+  color: var(--hdr-dim); text-decoration: none; font-size: 0.9rem;
+  transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+}
+.site-nav a:hover { color: var(--hdr-text); border-color: var(--hdr-dim); }
+.site-nav a[aria-current="page"] { color: var(--hdr-bg); background: var(--hdr-text); border-color: var(--hdr-text); font-weight: 600; }
+.site-nav a:focus-visible, .menu-btn:focus-visible { outline: 3px solid var(--hdr-accent); outline-offset: 3px; }
+
+/* A gentle nudge between Story and Explore. */
+.site-nav .nav-prompt { color: var(--hdr-text); border-color: var(--hdr-accent); }
+.site-nav .nav-prompt::after {
+  content: ""; flex: 0 0 7px; width: 7px; height: 7px; margin-left: 0.6rem;
+  border-radius: 50%; background: var(--hdr-accent);
+  animation: nav-pulse 2.4s ease-out infinite;
+}
+@keyframes nav-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(0, 0, 255, 0.45); }
+  65%, 100% { box-shadow: 0 0 0 7px rgba(0, 0, 255, 0); }
+}
+.site-nav .nav-prompt:hover::after,
+.site-nav .nav-prompt:focus-visible::after { animation: none; }
+
+/* Phone menu: a button that shows and hides the links (see js/nav.js). */
+.menu-btn {
+  display: none; min-height: 44px; padding: 0 1rem;
+  font: inherit; font-size: 0.9rem; font-weight: 600;
+  color: var(--hdr-text); background: transparent;
+  border: 1px solid var(--hdr-line); border-radius: 999px; cursor: pointer;
+}
+.menu-btn .bars { display: inline-block; width: 14px; height: 10px; margin-right: 0.5rem; vertical-align: -1px;
+  background: linear-gradient(currentColor 0 0) top / 100% 2px no-repeat,
+              linear-gradient(currentColor 0 0) center / 100% 2px no-repeat,
+              linear-gradient(currentColor 0 0) bottom / 100% 2px no-repeat; }
+
+@media (max-width: 600px) {
+  .site-header .logo span { display: none; }
+  .js-nav .menu-btn { display: inline-block; }
+  .js-nav .site-nav { position: absolute; top: 100%; right: clamp(1rem, 4vw, 2.5rem); z-index: 60;
+    background: var(--hdr-bg); border: 1px solid var(--hdr-line); border-radius: 16px; padding: 0.5rem;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15); }
+  .js-nav .site-nav[hidden] { display: none; }
+  .js-nav .site-nav ul { flex-direction: column; }
+  .js-nav .site-nav a { width: 100%; border-color: transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-nav a { transition: none; }
+  .site-nav .nav-prompt::after { animation: none; }
+}

@@ -1,0 +1,861 @@
+/* story.css: the scrolling story (index.html).
+   Light, text-led. Amber and red are kept for warning and danger only. */
+
+:root {
+  /* Colour palette (30 Nov 2026): red #FF0000, green #00FF00, blue #0000FF, yellow #FFFF00, magenta #F304FF.
+     Text stays black and grey on white, because yellow, green and magenta are too light to read as text.
+     The old variable names are kept so the rest of the file still reads the same,
+     but they now hold the light "warm paper" palette. */
+  --night: #fcf2b8;      /* Sky Mist: page background */
+  --night-2: #FFFFFF;    /* White: raised cards */
+  --text: #ff0000;       /* Deep Navy: body text and headings */
+  --dim: #4D4D4D;        /* Muted navy: captions, labels, footnotes */
+  --line: #D9D9D9;       /* Line: dividers, card borders, gridlines */
+  --accent: #0016ff;     /* emphasis uses ink; colour is kept for rivers and risk */
+  --focus: #0000FF;      /* blue: keyboard focus outline */
+  --trishuli: #0000FF;   /* River Blue: Trishuli River, 5.3:1 on Sky Mist */
+  --bagmati: #F304FF;    /* Deep Navy: Bagmati lines and fills */
+  --bagmati-text: ##AA3939; /* Deep Navy: Bagmati text */
+  --risk-low: #FFFFB3; --risk-mod: #00FF00; --risk-high: #FFFF00; --risk-severe: #FF0000;
+  --device: #000000;     /* Deep Navy: phone and laptop screens */
+  --display: "Anton", "Arial Narrow", Impact, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --measure: 60ch;
+}
+
+* { box-sizing: border-box; }
+html { background: var(--night); }
+body {
+  margin: 0; background: var(--night); color: var(--text);
+  font-family: var(--body); font-size: 1.125rem; line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+@media (min-width: 900px) { body { font-size: 1.2rem; } }
+a { color: var(--text); text-decoration-color: var(--accent); text-underline-offset: 3px; }
+strong { color: var(--text); font-weight: 600; }
+p { margin: 0 0 1.1rem; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 1rem; top: 4rem; z-index: 50; background: var(--accent); color: var(--night); padding: 0.5rem 1rem; display: inline-flex; align-items: center; min-height: 44px; }
+
+/* Lenis smooth scrolling */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+/* ---------- Header ---------- */
+.topbar {
+  position: fixed; inset: 0 0 auto; z-index: 40;
+  transition: background-color 0.3s, border-color 0.3s;
+  border-bottom: 1px solid transparent;
+}
+.topbar.solid { background: rgba(255, 255, 255, 0.94); border-color: var(--line); }
+.logo { font-family: var(--display); font-size: 1.3rem; letter-spacing: 0.01em; text-decoration: none; }
+.logo span { color: var(--dim); }
+/* Navigation links and the phone menu are styled in nav.css (shared with explore.html). */
+
+/* ---------- Shared ---------- */
+.chapter { padding: clamp(3.5rem, 9vh, 6rem) clamp(1.25rem, 5vw, 4rem); position: relative; }
+.display {
+  font-family: var(--display); font-weight: 400; text-transform: none;
+  line-height: 0.95; letter-spacing: -0.005em; margin: 0 0 2rem;
+}
+.section-title { font-size: clamp(2.6rem, 8vw, 6.5rem); max-width: 14ch; }
+.subhead { font-weight: 600; font-size: clamp(1.25rem, 2.4vw, 1.6rem); line-height: 1.35; max-width: 34ch; color: var(--text); }
+.prose { max-width: var(--measure); }
+.caption { font-size: 0.85rem; color: var(--dim); max-width: 48ch; }
+.caption strong, .caption b { color: inherit; }
+.caption.center { margin: 1.5rem auto 0; text-align: center; }
+.tag { display: block; font-size: 0.75rem; color: var(--dim); font-weight: 600; margin-bottom: 0.15rem; }
+
+/* Device shadow: a separate soft layer underneath */
+.shadow {
+  position: absolute; left: 10%; right: 10%; bottom: -28px; height: 40px;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.35), transparent 70%);
+  filter: blur(8px); z-index: -1;
+}
+
+/* Phone mockup */
+.phone {
+  position: relative; width: min(300px, 72vw); aspect-ratio: 9 / 19;
+  border-radius: 44px; padding: 12px; background: #000000;
+  box-shadow: inset 0 0 0 2px #333333, 0 30px 60px rgba(0, 0, 0, 0.25);
+}
+.phone-screen {
+  position: relative; height: 100%; border-radius: 34px; overflow: hidden;
+  background: var(--device);
+}
+
+/* ---------- 1. Hero ---------- */
+.hero { padding-top: 7rem; display: grid; justify-items: center; text-align: center; }
+.hero-phone { margin-bottom: 1.25rem; }
+.hero-screen { background: #FF0000; }   /* phone screen: danger red */
+/* Dynamic Island: a black pill at the top of the hero phone's screen */
+.hero-screen::before {
+  content: "";                  /* needed so the shape appears (it has no text) */
+  position: absolute;
+  top: 12px;                    /* gap from the top of the screen */
+  left: 50%;
+  transform: translateX(-50%);  /* centres it left to right */
+  width: 34%;                   /* about a third of the screen's width */
+  height: 26px;
+  border-radius: 999px;         /* fully rounded ends make the pill shape */
+  background: #000;             /* pure black */
+  z-index: 2;                   /* sits on top of everything on the screen */
+}
+.phone-time { text-align: center; font-family: var(--display); font-size: 3.2rem; margin: 2.2rem 0 0; color: #FFFFFF; }
+.bubble {
+  position: absolute; left: 12px; right: 12px; top: 42%;
+  background: var(--night-2); color: var(--text);
+  border-radius: 18px; padding: 0.8rem 0.9rem; text-align: left;
+  font-size: 0.9rem; line-height: 1.35; box-shadow: 0 12px 30px rgba(90, 1, 1, 0.4);
+}
+.bubble p { margin: 0; }
+.bubble-from { font-weight: 600; color: var(--dim); margin-bottom: 0.2rem !important; }
+.bubble-when { font-weight: 400; font-size: 0.75rem; color: var(--dim); margin-left: 0.3rem; }
+/* Two notifications: the 2024 advisory sits higher, the 2026 alert lower with a red edge. */
+.bubble-advisory { top: 30%; }
+.bubble-alert { top: 55%; border-left: 5px solid var(--risk-severe); }
+.bubble-alert .bubble-from { color: var(--risk-severe); }
+/* Warning takeover: covers the whole screen after both messages.
+   The messages stay visible but dimmed behind it. */
+.hero-warning {
+  position: absolute; inset: 0;  /* fills the phone screen */
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: rgba(90, 10, 10, 0.6);   /* dark red veil over the messages */
+  backdrop-filter: blur(3px);          /* softens the messages behind */
+  z-index: 1;                          /* above the messages, below the Dynamic Island */
+}
+/* Danger symbol: in the middle of the screen */
+.hero-symbol {
+  position: relative;
+  width: 48%;                   /* about half the screen, scales with the phone */
+  aspect-ratio: 1;              /* keeps it a perfect circle */
+  filter: drop-shadow(0 12px 24px rgba(40, 0, 0, 0.55));
+}
+.hero-symbol svg { position: relative; width: 100%; height: 100%; display: block; }
+/* A ring that keeps pulsing out from the symbol, like a siren */
+.symbol-pulse {
+  position: absolute; inset: 0; border-radius: 50%;
+  border: 3px solid var(--night-2); opacity: 0;  /* hidden until story.js starts the pulse */
+}
+/* The word under the symbol */
+.warning-text {
+  margin: 1.1rem 0 0;
+  font-family: var(--display); font-size: 2.4rem; line-height: 1;
+  letter-spacing: 0.14em; color: var(--night-2);
+  text-shadow: 0 4px 14px rgba(40, 0, 0, 0.6);
+}
+.hero-caption { margin: 1.5rem auto 2rem; }
+.hero-title { font-size: clamp(3rem, 10vw, 8.5rem); max-width: 13ch; margin-inline: auto; }
+.hero-line { display: block; }
+
+/* ---------- 1b. Warming stripes ---------- */
+.stripes { padding-top: clamp(4rem, 10vh, 7rem); }
+.stripes-pin { max-width: 72rem; margin: 0 auto; }
+.part-pill {
+  display: inline-block; align-self: flex-start; margin: 0 0 1.25rem; padding: 0.3rem 0.85rem;
+  font-size: 0.8rem; font-weight: 600; color: var(--night);
+  background: var(--accent); border-radius: 999px;
+}
+.stripes-title { font-size: clamp(2.4rem, 5.2vw, 4.6rem); max-width: 16ch; margin-bottom: 1rem; }
+.stripes-lede { max-width: 54ch; color: var(--text); }
+.stripes-readout { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 1rem; margin: 1.25rem 0 0.9rem; }
+.stripes-year { font-family: var(--display); font-size: clamp(3rem, 7vw, 5.5rem); line-height: 0.9; font-variant-numeric: tabular-nums; }
+.stripes-value { font-family: var(--display); font-size: clamp(2rem, 4.5vw, 3.4rem); line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.stripes-base { font-size: 0.85rem; color: var(--dim); }
+.stripes-frame { position: relative; height: clamp(110px, 22vh, 220px); border-radius: 12px; overflow: hidden; background: var(--night-2); box-shadow: inset 0 0 0 1px var(--line); }
+#stripes-canvas { display: block; width: 100%; height: 100%; }
+.stripes-caption { min-height: 3.2em; margin: 1rem 0 0.5rem; max-width: 60ch; }
+.stripes-toggle {
+  align-self: flex-start; font: inherit; font-size: 0.9rem; color: var(--text); cursor: pointer;
+  min-height: 44px; padding: 0 1.1rem; background: transparent;
+  border: 1px solid var(--dim); border-radius: 999px; /* slate border: 5:1, so the button edge is visible */
+}
+.stripes-toggle:hover { border-color: var(--dim); }
+.stripes-table-wrap { max-width: 72rem; margin: 1.5rem auto 0; overflow: auto; border: 1px solid var(--line); border-radius: 12px; }
+.stripes-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.stripes-table caption { text-align: left; padding: 0.8rem 1rem; color: var(--dim); font-size: 0.85rem; }
+.stripes-table th, .stripes-table td { text-align: left; padding: 0.35rem 1rem; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.stripes-table thead th { position: sticky; top: 0; background: var(--night-2); }
+/* When scroll animation is running, the section is pinned and fills the screen height. */
+.js .stripes-pin { min-height: 100vh; padding: 5rem 0 1.5rem; display: flex; flex-direction: column; justify-content: center; }
+.js .stripes { padding-top: 0; padding-bottom: 0; }
+.stripes-pin > * { flex-shrink: 0; } /* never squash the text to fit the pinned height */
+@media (max-width: 600px) {
+  .js .stripes-pin { padding-top: 4.5rem; }
+  .stripes-lede, .stripes-caption { font-size: 0.95rem; }
+  .stripes-frame { height: clamp(90px, 16vh, 140px); }
+  .stripes-readout { margin: 0.9rem 0 0.7rem; }
+}
+.intro { max-width: var(--measure); text-align: left; }
+
+/* ---------- 2. Sticky phone story ---------- */
+.split { display: grid; gap: 2rem; }
+.sticky-col {
+  position: sticky; top: 3.6rem; z-index: 2;
+  display: grid; justify-items: center; gap: 0.7rem;
+  margin-inline: calc(-1 * clamp(1.25rem, 5vw, 4rem));
+  padding: 0.8rem 0 1.2rem; background: var(--night);
+  border-bottom: 1px solid var(--line);
+}
+.story-phone { width: 128px; border-radius: 26px; padding: 7px; }
+.story-phone .phone-screen { border-radius: 20px; }
+.toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; font-size: 0.85rem; }
+.toggle span { padding: 0.25rem 0.9rem; border-radius: 999px; color: var(--dim); transition: background-color 0.3s, color 0.3s; }
+.toggle span.active { background: var(--accent); color: var(--night); font-weight: 600; }
+.toggle span[data-side="bagmati"].active { background: var(--bagmati-text); color: #fff; }
+.toggle span[data-side="trishuli"].active { background: var(--trishuli); color: #fff; }
+.screen { position: absolute; inset: 0; opacity: 0; transition: opacity 0.6s; }
+.screen.active { opacity: 1; }
+.screen svg { width: 100%; height: 100%; display: block; }
+.step { max-width: 34rem; min-height: 45vh; padding: 1rem 0; }
+.step h3 { font-family: var(--display); font-weight: 400; font-size: 2rem; margin: 0 0 0.75rem; color: var(--accent); }
+.step[data-side="bagmati"] h3 { color: var(--text); }
+.step[data-side="trishuli"] h3 { color: var(--text); }
+@media (min-width: 900px) {
+  .split { grid-template-columns: 1fr 1fr; align-items: start; }
+  .sticky-col { top: 18vh; background: none; border: 0; margin-inline: 0; padding: 0; justify-self: center; }
+  .story-phone { width: min(300px, 26vw); border-radius: 44px; padding: 12px; }
+  .story-phone .phone-screen { border-radius: 34px; }
+  .step { min-height: 65vh; display: flex; flex-direction: column; justify-content: center; }
+}
+
+/* ---------- 3. Big number ---------- */
+.big-number { text-align: center; }
+.number {
+  font-family: var(--display); color: var(--bagmati-text); /* rain in Kathmandu */
+  font-size: clamp(8rem, 34vw, 26rem); line-height: 0.85; margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.unit { font-size: 0.3em; margin-left: 0.1em; color: var(--text); }
+.number-text { max-width: 40ch; margin: 2rem auto 0; }
+
+/* ---------- 4. Parallax collage ---------- */
+.collage { min-height: 120vh; overflow: hidden; display: grid; align-items: end; }
+.contours {
+  position: absolute; inset: 0; opacity: 0.35;
+  background:
+    repeating-radial-gradient(ellipse at 30% 40%, transparent 0 22px, var(--line) 23px 24px),
+    repeating-radial-gradient(ellipse at 75% 70%, transparent 0 30px, var(--line) 31px 32px);
+}
+.fragments { position: absolute; inset: 4rem 0 30%; }
+.frag {
+  position: absolute; left: var(--x); top: var(--y);
+  max-width: 15rem; padding: 0.7rem 0.9rem; font-size: 0.9rem; line-height: 1.3;
+  background: var(--night-2); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.12);
+}
+.frag b { color: var(--text); font-size: 1.2rem; }
+.frag .input { display: block; margin-top: 0.3rem; padding: 0.3rem 0.5rem; border: 1px solid var(--line); border-radius: 6px; color: var(--dim); }
+.collage-text { position: relative; max-width: var(--measure); background: rgba(255, 255, 255, 0.92); padding: 2rem 0; }
+.collage-text .display { font-size: clamp(2.6rem, 7vw, 5.5rem); }
+@media (max-width: 700px) { .frag:nth-child(n+7) { display: none; } .frag { max-width: 11rem; font-size: 0.8rem; } }
+
+/* ---------- 5. Name reveal ---------- */
+.reveal-name { text-align: left; }
+.setup { font-size: clamp(1.2rem, 2.5vw, 1.6rem); color: var(--text); max-width: 30ch; }
+.name { position: relative; margin: 0 0 2.5rem; font-family: var(--display); font-weight: 400; line-height: 0.85; font-size: clamp(5rem, 22vw, 19rem); }
+.name-outline { position: absolute; left: 0.06em; top: 0.06em; color: transparent; -webkit-text-stroke: 2px var(--risk-high); opacity: 0.8; } /* warning = risk purple */
+.name-fill { position: relative; display: inline-block; color: var(--text); clip-path: inset(0 0 0 0); }
+
+/* ---------- 6. Map ---------- */
+.map-frame { position: relative; border: 1px solid var(--line); border-radius: 16px; background: var(--night-2); }
+#map-svg { display: block; border-radius: 16px; }
+#map-svg { display: block; width: 100%; height: auto; }
+.map-text { max-width: var(--measure); margin-top: 2rem; }
+.map-dot { fill: var(--trishuli); }
+.map-point.np .map-dot, .map-point.np .map-halo { fill: var(--bagmati); }
+.map-halo { fill: var(--trishuli); opacity: 0.35; transform-box: fill-box; transform-origin: center; animation: pulse 2.4s ease-out infinite; }
+@keyframes pulse { from { transform: scale(0.6); opacity: 0.6; } to { transform: scale(2.4); opacity: 0; } }
+.map-label { fill: var(--text); font-family: var(--body); font-size: 15px; }
+.map-sub { fill: var(--dim); font-family: var(--body); font-size: 12px; }
+@media (max-width: 700px) { .map-label { font-size: 30px; } .map-sub { display: none; } }
+
+/* ---------- 7. Laptop narrative ---------- */
+/* The laptop base is drawn 6% wider than the screen; clip it so phones don't scroll sideways.
+   (clip, not hidden: hidden would stop the sticky laptop from sticking.) */
+.laptop-story { overflow-x: clip; }
+.laptop-track { position: relative; }
+.js .laptop-track { height: 260vh; }
+.laptop-sticky {
+  position: sticky; top: 12vh; min-height: 76vh;
+  display: grid; gap: 2rem; align-content: center;
+}
+.laptop { position: relative; width: min(640px, 100%); justify-self: center; }
+.laptop-screen {
+  aspect-ratio: 16 / 10; border-radius: 14px 14px 0 0; padding: 14px;
+  background: #000000; box-shadow: inset 0 0 0 2px #333333;
+}
+.laptop-screen svg { width: 100%; height: 100%; display: block; background: var(--device); border-radius: 6px; }
+.laptop-base { height: 14px; margin: 0 -6%; background: linear-gradient(#333333, #000000); border-radius: 0 0 14px 14px; }
+.shadow.wide { bottom: -34px; left: 0; right: 0; }
+.sentences { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 34rem; justify-self: center; position: relative; font-size: clamp(1.3rem, 2.6vw, 1.9rem); line-height: 1.3; font-weight: 600; }
+.js .sentences { min-height: 5.5em; }
+.sentences li { margin-bottom: 0.6rem; }
+.js .sentences li {
+  position: absolute; inset: 0 0 auto; margin: 0; font-size: clamp(1.3rem, 2.6vw, 1.9rem); line-height: 1.3;
+  font-weight: 600; opacity: 0; transition: opacity 0.5s;
+}
+.js .sentences li.active { opacity: 1; }
+.conclusion { font-family: var(--display); font-size: clamp(2rem, 5vw, 3.8rem); line-height: 1; max-width: 18ch; margin: 3rem auto 2rem; text-align: center; }
+.alerts { display: grid; gap: 0.75rem; max-width: 26rem; margin: 0 auto; }
+.alert { background: var(--night-2); color: var(--text); border: 1px solid var(--line); border-left: 6px solid var(--risk-high); border-radius: 16px; padding: 0.8rem 1rem; font-weight: 600; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.12); }
+.alert .tag { color: var(--text); }
+@media (min-width: 900px) {
+  .laptop-sticky { grid-template-columns: 1.4fr 1fr; align-items: center; }
+  .sentences { justify-self: start; }
+}
+
+/* ---------- 8. Statement ---------- */
+.statement .display { font-size: clamp(3rem, 10vw, 8rem); max-width: 12ch; }
+
+/* ---------- 9. Comparison grid ---------- */
+.group { margin-bottom: 2rem; }
+.group-title { font-weight: 600; font-size: 1rem; color: var(--text); border-bottom: 1px solid var(--line); padding-bottom: 0.5rem; margin: 0 0 1.25rem; }
+.cards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.card {
+  background: var(--night-2); border: 1px solid var(--line); border-radius: 14px; padding: 1.25rem;
+  transition: transform 0.3s, border-color 0.3s;
+}
+.card:hover { transform: translateY(-6px); border-color: var(--dim); }
+.card h4, .card h3 { font-family: var(--display); font-weight: 400; font-size: 1.8rem; margin: 0.6rem 0 0.4rem; line-height: 1; }
+.card p { font-size: 1rem; color: var(--text); margin: 0; }
+/* Label chips: the word carries the meaning, so they stay neutral (risk purple is kept for risk). */
+.status { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 999px; color: var(--dim); background: var(--night); border: 1px solid var(--line); }
+/* Each river's group takes its own colour. */
+.group:nth-of-type(1) .group-title { color: var(--text); border-color: var(--bagmati); }
+.group:nth-of-type(2) .group-title { color: var(--text); border-color: var(--trishuli); }
+
+/* ---------- 10. Case studies ---------- */
+.case { display: grid; gap: 1.5rem; margin-bottom: 3.5rem; }
+.case-pin { border-left: 4px solid var(--accent); padding-left: 1rem; }
+.case-place { font-family: var(--display); font-size: clamp(2.5rem, 6vw, 4.5rem); line-height: 1; margin: 0; }
+.case-date { color: var(--dim); margin: 0.3rem 0 0; }
+.case-log { max-width: 32rem; }
+.entry { background: var(--night-2); border: 1px solid var(--line); border-radius: 4px 18px 18px 18px; padding: 0.7rem 1rem; margin-bottom: 0.9rem; }
+.entry time { display: block; font-size: 0.75rem; font-weight: 600; color: var(--dim); }
+.entry p { margin: 0; font-size: 1.02rem; }
+.case-text { margin-top: 2rem; }
+@media (min-width: 900px) {
+  .case { grid-template-columns: 1fr 1fr; align-items: start; }
+  .case-pin { position: sticky; top: 30vh; }
+}
+
+/* ---------- SDGs ---------- */
+.sdg-cards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); margin: 2.5rem 0 1.5rem; }
+.sdg-card { background: var(--night-2); border: 1px solid var(--line); border-top: 6px solid var(--sdg); border-radius: 14px; padding: 1.4rem; }
+.sdg-card .sdg-num { font-family: var(--display); font-size: 4rem; line-height: 0.9; margin: 0 0 0.3rem; color: var(--text); }
+.sdg-card h3 { font-size: 1.15rem; margin: 0 0 0.8rem; }
+.sdg-card p { font-size: 1rem; }
+.sdg-here { color: var(--text); border-top: 1px solid var(--line); padding-top: 0.8rem; margin: 0; }
+
+/* ---------- 11. Closing ---------- */
+.closing-statement { font-size: clamp(1.4rem, 3vw, 2.2rem); line-height: 1.35; max-width: 32ch; }
+.closing .display { font-size: clamp(3rem, 9vw, 7.5rem); max-width: 14ch; margin-top: 2.5rem; }
+.ctas { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+.ctas li { border-bottom: 1px solid var(--line); }
+.ctas a {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  padding: 1.4rem 0; text-decoration: none; font-family: var(--display); font-size: clamp(1.8rem, 5vw, 3.4rem); line-height: 1;
+}
+.ctas .arrow { color: var(--accent); transition: transform 0.3s; }
+.ctas a:hover .arrow, .ctas a:focus-visible .arrow { transform: translateX(10px); }
+
+/* ---------- 12. Footer ---------- */
+.footer { border-top: 1px solid var(--line); padding: 3rem clamp(1.25rem, 5vw, 4rem) 4rem; font-size: 0.9rem; color: var(--dim); }
+.footer h2 { font-size: 1rem; color: var(--text); margin: 2rem 0 0.75rem; }
+.footer #sources { font-size: clamp(1.75rem, 4vw, 2.5rem); line-height: 1.2; }
+.sources { padding-left: 1.1rem; max-width: 80ch; font-size: clamp(1rem, 1.5vw, 1.125rem); }
+.sources li { margin-bottom: 0.75rem; }
+.sources a, .footer a { color: var(--dim); }
+.footer-nav { display: flex; gap: 1.5rem; margin-top: 2rem; }
+
+/* ---------- Additions from the Figma design (pages 03-14) ---------- */
+/* Stripes: "Show the data by decade" disclosure and data credit */
+.stripes-toggle .tri { display: inline-block; font-size: 0.7em; margin-right: 0.2rem; transition: transform 0.2s; }
+.stripes-toggle[aria-expanded="true"] .tri { transform: rotate(90deg); }
+.stripes-credit { font-size: 0.8rem; color: var(--dim); max-width: 56ch; margin: 0.6rem 0 0; }
+
+/* Carbon dioxide: global, so it uses ink rather than a river colour */
+.co2 .number { color: var(--text); }
+
+/* Part 2: the roof of the world is melting */
+.melting .times { text-align: left; font-size: clamp(7rem, 20vw, 15rem); color: var(--bagmati-text); margin: 1.5rem 0 0; }
+.number-caption { max-width: 40ch; margin: 1rem 0 1.5rem; }
+.ice-cards { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+.status.risk { background: var(--risk-high); border-color: var(--risk-high); color: #000000; } /* a hazard, so warning yellow with black text */
+.melting-text { max-width: var(--measure); margin-top: 2.5rem; }
+
+/* Map: the August 2026 glacier collapse */
+.map-collapse { fill: var(--risk-severe); stroke: #fff; stroke-width: 1.5; }
+.map-alert { fill: var(--risk-severe); font-family: var(--body); font-size: 12px; font-weight: 600; }
+@media (max-width: 700px) { .map-alert { font-size: 26px; } }
+
+/* Part 4: the morning of 26 August 2026, one time at a time */
+.clock-steps { list-style: none; margin: 3rem 0 2rem; padding: 0; }
+.clock-step { display: grid; gap: 0.5rem 2.5rem; align-items: center; min-height: 30vh; }
+.clock { font-family: var(--display); font-size: clamp(5rem, 15vw, 11rem); line-height: 0.9; font-variant-numeric: tabular-nums; }
+.clock-step p { margin: 0; max-width: 30ch; font-weight: 600; font-size: clamp(1.1rem, 2vw, 1.4rem); line-height: 1.4; }
+.clock-step:last-child.active .clock, html:not(.js) .clock-step:last-child .clock { color: var(--risk-severe); }
+@media (min-width: 900px) { .clock-step { grid-template-columns: minmax(0, 1.1fr) 1fr; } }
+.js .clock-step { color: var(--dim); transition: color 0.5s; } /* slate: dimmed but still 5:1 contrast */
+.js .clock-step.active { color: var(--text); }
+.aftermath { margin-top: 1rem; }
+.callout { margin: 1.5rem 0; padding: 1.1rem 1.3rem; background: var(--night-2); border: 1px solid var(--line); border-left: 5px solid var(--text); border-radius: 4px 14px 14px 4px; }
+.callout p { margin: 0; }
+.text-link { font-weight: 600; }
+
+/* ---------- Mobile refinements (the site is mainly for phone users) ---------- */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } /* stop iPhones enlarging text in landscape */
+a, button { -webkit-tap-highlight-color: rgba(0, 0, 255, 0.15); }  /* soft blue flash when tapped */
+/* iPhone Safari counts the hidden address bar in 100vh, so pinned sections were cut off at the bottom.
+   svh = the height you can actually see. Older browsers ignore it and keep 100vh. */
+.js .stripes-pin { min-height: 100svh; }
+
+@media (max-width: 600px) {
+  /* Big enough to tap with a finger (44 px is the accessibility guideline) */
+  .footer-nav { flex-wrap: wrap; gap: 0 1.5rem; }
+  .footer-nav a { display: inline-flex; align-items: center; min-height: 44px; }
+  /* Small labels up from 12 px to about 13 px so they can be read */
+  .status, .entry time, .tag { font-size: 0.82rem; }
+  .bubble-when { font-size: 0.82rem; }
+  /* Map: bigger place names and dots (the map drawing is shrunk to a third on a phone) */
+  .map-label { font-size: 34px; }
+  .map-alert { font-size: 30px; }
+  .map-dot { r: 9px; }
+  .map-halo { r: 22px; }
+  /* "Two rivers" phone: larger so its screen can be read */
+  .story-phone { width: 158px; }
+  /* "Every flood is data first": keep the floating cards on screen */
+  .frag { left: calc(var(--x) * 0.55); }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .map-halo { animation: none; opacity: 0.3; }
+  .card, .ctas .arrow, .screen, .sentences li, .toggle span, .stripes-toggle .tri { transition: none; }
+  .js .clock-step { color: var(--text); transition: none; }
+}
+
+
+/* ---------- Nepal-only update (16 November 2026) ---------- */
+
+/* Map: two Nepali rivers */
+.map-river { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.map-river.tri { stroke: var(--trishuli); }
+.map-river.bag { stroke: var(--bagmati); }
+.map-point.tri .map-dot, .map-point.tri .map-halo { fill: var(--trishuli); }
+.map-river-label { font-family: var(--body); font-size: 16px; font-weight: 600; font-style: italic; }
+.rl-tri { fill: var(--trishuli); }
+.rl-bag { fill: var(--bagmati-text); }
+.map-region { fill: var(--dim); font-family: var(--body); font-size: 14px; font-weight: 600; letter-spacing: 0.15em; }
+.map-scale line { stroke: var(--text); stroke-width: 2; }
+.map-scale text { fill: var(--text); font-family: var(--body); font-size: 14px; }
+@media (max-width: 600px) {
+  .map-river-label { font-size: 30px; }
+  .map-region, .map-scale text { font-size: 26px; }
+}
+
+/* Part 3: follow a river downhill */
+.journey-split { display: grid; gap: 2rem; }
+.journey-sticky {
+  position: sticky; top: 3.6rem; z-index: 2;
+  margin-inline: calc(-1 * clamp(1.25rem, 5vw, 4rem));
+  padding: 0.6rem clamp(1.25rem, 5vw, 4rem) 1rem;
+  background: var(--night); border-bottom: 1px solid var(--line);
+}
+#profile-svg { display: block; width: 100%; height: auto; background: var(--night-2); border: 1px solid var(--line); border-radius: 16px; }
+.profile-label { fill: var(--text); font-family: var(--body); font-size: 15px; font-weight: 600; }
+.profile-note { fill: var(--dim); font-family: var(--body); font-size: 12px; }
+.js .profile-stop { opacity: 0.3; transition: opacity 0.5s; }
+.js .profile-stop.active { opacity: 1; }
+.journey-step { max-width: 34rem; min-height: 45vh; padding: 1rem 0; }
+.journey-step h3 { font-family: var(--display); font-weight: 400; font-size: 2rem; margin: 0 0 0.75rem; color: var(--text); }
+.js .journey-step { color: var(--dim); transition: color 0.5s; }  /* slate: dimmed but still 5:1 */
+.js .journey-step.active { color: var(--text); }
+@media (max-width: 899px) {
+  /* On a phone the drawing is small, so only the part being described keeps its label */
+  .js .profile-stop:not(.active) .profile-label, .js .profile-stop:not(.active) .profile-note { opacity: 0; }
+  .profile-label { font-size: 24px; }
+  .profile-note { display: none; }
+}
+@media (min-width: 900px) {
+  .journey-split { grid-template-columns: 1.2fr 1fr; align-items: start; }
+  .journey-sticky { top: 18vh; background: none; border: 0; margin-inline: 0; padding: 0; }
+  .journey-step { min-height: 65vh; display: flex; flex-direction: column; justify-content: center; }
+}
+
+/* What does a warning tell you? */
+.knowing-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); margin: 2rem 0 2.5rem; }
+.know-card { background: var(--night-2); border: 1px solid var(--line); border-top: 6px solid var(--dim); border-radius: 14px; padding: 1.4rem; }
+.know-long { border-top-color: var(--trishuli); }
+.know-now { border-top-color: var(--risk-high); }
+.know-card h3 { font-family: var(--display); font-weight: 400; font-size: 2rem; line-height: 1; margin: 0.7rem 0 0.8rem; }
+.know-card p { font-size: 1rem; margin-bottom: 0.6rem; }
+.know-label { font-weight: 600; font-size: 0.85rem !important; color: var(--dim); border-top: 1px solid var(--line); padding-top: 0.6rem; margin: 0.9rem 0 0.2rem !important; }
+.gap-title { font-size: 1.3rem; margin: 0 0 1rem; }
+.gap-row { list-style: none; padding: 0; margin: 0 0 1.5rem; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); counter-reset: gap; }
+.gap-row li { position: relative; background: var(--night-2); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem; font-size: 1rem; color: var(--text); }
+.gap-row li b { display: block; font-family: var(--display); font-weight: 400; font-size: 1.7rem; line-height: 1.05; color: var(--text); margin-bottom: 0.3rem; }
+
+/* Part 5: weighing the evidence */
+.evidence-panels { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); margin: 1.5rem 0 2.5rem; }
+.panel-card { background: var(--night-2); border: 1px solid var(--line); border-radius: 14px; padding: 1.25rem; }
+.panel-num { font-family: var(--display); font-size: 2.6rem; line-height: 1; color: var(--text); margin: 0 0 0.4rem; }
+.panel-card h3 { font-size: 1.15rem; margin: 0 0 0.5rem; }
+.panel-card p:not(.panel-num) { font-size: 1rem; color: var(--text); margin: 0; }
+.findings-title { font-size: 1.3rem; margin: 0 0 1rem; }
+.findings { list-style: none; padding: 0; margin: 0 0 2rem; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+.finding { background: var(--night-2); border: 1px solid var(--line); border-left: 5px solid var(--text); border-radius: 4px 14px 14px 4px; padding: 1rem 1.2rem; }
+.finding b { display: block; font-family: var(--display); font-weight: 400; font-size: 2.3rem; line-height: 1; margin-bottom: 0.5rem; }
+.finding p { margin: 0; font-size: 1rem; }
+.finding .src { color: var(--dim); font-size: 0.85rem; margin-top: 0.6rem; }
+.honest { font-weight: 600; font-size: clamp(1.15rem, 2vw, 1.4rem); line-height: 1.4; max-width: var(--measure); border-top: 1px solid var(--line); padding-top: 1.25rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .js .profile-stop, .js .journey-step { transition: none; }
+}
+
+/* Seen from space: before/after slider (js/compare.js) */
+.compare { --pos: 50%; max-width: 760px; margin: 2rem 0 0; }
+.compare-frame {
+  position: relative; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 16px;
+  background: #000000; touch-action: pan-y; cursor: ew-resize; user-select: none;
+}
+.compare-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+/* 1989 sits on top, shown from the left edge up to the handle; 2019 shows to the right of it */
+.compare-before { z-index: 1; clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+.compare-handle, .compare-tag { z-index: 2; }
+.compare-handle { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 3px; margin-left: -1.5px; background: #FFFFFF; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4); }
+.compare-handle::after {
+  content: "\2194"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  background: #FFFFFF; color: var(--text); font-size: 1.2rem; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+.compare-tag { position: absolute; bottom: 0.8rem; padding: 0.2rem 0.6rem; border-radius: 999px; background: rgba(0, 0, 0, 0.75); color: #FFFFFF; font-weight: 600; font-size: 0.9rem; }
+.compare-tag.left { left: 0.8rem; }
+.compare-tag.right { right: 0.8rem; }
+.compare-label { display: block; margin: 1rem 0 0.3rem; font-size: 0.9rem; font-weight: 600; color: var(--dim); }
+#compare-range { width: 100%; min-height: 44px; accent-color: var(--trishuli); }
+.compare .caption { max-width: 70ch; margin-top: 0.75rem; }
+
+/* ---------- Nepali page (index-ne.html) ----------
+   Anton and IBM Plex have no Devanagari letters, so Nepali text uses Noto Sans Devanagari.
+   Devanagari needs more line height: the head-line and vowel signs sit above and below the letters. */
+html[lang="ne"] body { font-family: "Noto Sans Devanagari", var(--body); line-height: 1.75; }
+html[lang="ne"] .display, html[lang="ne"] .name, html[lang="ne"] .step h3, html[lang="ne"] .journey-step h3,
+html[lang="ne"] .know-card h3, html[lang="ne"] .card h3, html[lang="ne"] .card h4, html[lang="ne"] .finding b,
+html[lang="ne"] .ctas a, html[lang="ne"] .warning-text, html[lang="ne"] .conclusion {
+  font-family: "Noto Sans Devanagari", var(--display); font-weight: 700; line-height: 1.3; letter-spacing: 0;
+}
+html[lang="ne"] .hero-title { font-size: clamp(2.6rem, 8vw, 6.5rem); }
+html[lang="ne"] .section-title { font-size: clamp(2.2rem, 6vw, 4.8rem); }
+html[lang="ne"] .name { font-size: clamp(3.5rem, 15vw, 12rem); line-height: 1.25; }
+html[lang="ne"] .warning-text { font-size: 2rem; letter-spacing: 0.02em; }
+
+/* Type colour rule (30 Nov 2026). One colour per text size, so the same kind of text always looks the same.
+   Display numbers and headings, at every size: Deep Navy.
+   Body and lead text, 15px (0.95rem) and up: Deep Navy.
+   Captions, labels, notes and table captions, 14px (0.85rem) and down: muted navy #4D4D4D.
+   Allowed exceptions, each paired with a word: links in River Blue, warning and danger labels
+   in amber or red, light text on the dark phone, laptop and notice screens, and the dimmed
+   (not yet active) scroll steps in the story. */
+
+/* ---------- Part 3 full-screen scene (story.js adds .is-pinned unless reduced motion) ----------
+   The stage fills the whole screen edge to edge; the text card floats over the drawing
+   (left on desktop, bottom on phones) and the progress list sits on the right. */
+.j-lab { fill: var(--text); font-family: var(--body); font-weight: 600; paint-order: stroke; stroke: #FFFFFF; stroke-linejoin: round; }
+.j-rain line { animation: j-rain 0.7s linear infinite; }
+.j-rain line:nth-child(3n) { animation-delay: -0.25s; }
+.j-rain line:nth-child(3n + 1) { animation-delay: -0.5s; }
+@keyframes j-rain { from { transform: translateY(-20px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(40px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .j-rain line { animation: none; } }
+
+.journey.is-pinned { padding-bottom: 0; padding-inline: 0; }
+.journey.is-pinned > .part-pill, .journey.is-pinned > .display, .journey.is-pinned > .subhead { margin-inline: var(--gutter); }
+.journey.is-pinned .journey-split {
+  display: block; position: relative; overflow: hidden;
+  height: 100vh; height: 100svh;
+  margin: 2rem 0 0; width: 100%;
+  background: #FFFFFF;
+}
+.journey.is-pinned .journey-sticky { position: absolute; inset: 0; z-index: 0; margin: 0; padding: 0; border: 0; background: none; }
+.journey.is-pinned #profile-svg { width: 100%; height: 100%; border: 0; border-radius: 0; background: none; }
+.journey.is-pinned .journey-steps {
+  position: absolute; inset: 0; display: grid; align-items: center;
+  padding: 4.5rem var(--gutter) 2rem; pointer-events: none; z-index: 2;
+}
+.journey.is-pinned .journey-step {
+  grid-area: 1 / 1; width: min(30rem, 40vw); min-height: 0; margin: 0; display: block;
+  padding: 1.5rem 1.6rem; color: var(--text); pointer-events: auto;
+  background: rgba(255, 255, 255, 0.95); border: 1px solid var(--line); border-radius: 16px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.14);
+}
+.journey.is-pinned .journey-step p:last-child { margin-bottom: 0; }
+.journey-progress {
+  position: absolute; right: clamp(1rem, 3vw, 2.5rem); top: 50%; transform: translateY(-50%);
+  list-style: none; margin: 0; display: grid; gap: 0.9rem; z-index: 2;
+  padding: 0.8rem 0.9rem; background: rgba(255, 255, 255, 0.85); border-radius: 12px;
+  font-size: 0.85rem; color: var(--dim);
+}
+.journey-progress button {
+  display: flex; align-items: center; justify-content: flex-end; gap: 0.6rem; min-height: 32px;
+  padding: 0 0.2rem; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; transition: color 0.3s;
+}
+.journey-progress button::after { content: ""; flex: none; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--dim); transition: background-color 0.3s, border-color 0.3s, transform 0.2s; }
+.journey-progress button:hover { color: var(--text); }
+.journey-progress button:hover::after { transform: scale(1.25); }
+.journey-progress button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+.journey-progress button.active { color: var(--text); font-weight: 600; }
+.journey-progress button.active::after { background: var(--trishuli); border-color: var(--trishuli); }
+
+@media (max-width: 899px) {
+  .journey.is-pinned .journey-steps { align-items: end; padding: 1rem; }
+  .journey.is-pinned .journey-step { width: auto; max-height: 48svh; overflow: auto; padding: 1.1rem 1.2rem; font-size: 1rem; }
+  .journey.is-pinned .journey-step h3 { font-size: 1.6rem; }
+  .journey-progress { top: 4.6rem; right: 1rem; transform: none; display: flex; gap: 0.45rem; }
+  .journey-progress button { font-size: 0; gap: 0; min-width: 32px; justify-content: center; }
+  .journey-progress button.active { font-size: 0.8rem; gap: 0.4rem; }
+  .j-lab { display: none; } /* the card says the same thing, and long labels do not fit a phone */
+}
+
+/* Yellow risk fills get black text and a thin dark edge so they can be seen on white */
+.status.risk { border-color: #000000; }
+.know-now { box-shadow: inset 0 6px 0 #FFFF00, inset 0 7px 0 #000000; }
+
+/* ---------- Map pop-ups: lives and property lost (story.js, section 6b) ---------- */
+.map-hint { margin: 0 0 0.9rem; color: var(--dim); font-size: 0.95rem; }
+.map-hint strong { color: var(--text); }
+.map-hit { cursor: pointer; outline: none; }
+.map-hit circle { fill: transparent; stroke: transparent; stroke-width: 3; transition: stroke 0.2s; }
+.map-hit:hover circle, .map-hit:focus-visible circle, .map-hit.on circle { stroke: var(--text); stroke-dasharray: 4 4; }
+.map-pop {
+  position: absolute; z-index: 5; width: min(23rem, calc(100% - 1.5rem)); max-height: calc(100% - 1.5rem); overflow: auto;
+  padding: 1.1rem 1.2rem 1rem; background: #FFFFFF; color: var(--text);
+  border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18); font-size: 0.95rem;
+}
+.map-pop[hidden] { display: none; }
+.map-pop h3 { font-family: var(--display); font-weight: 400; font-size: 1.7rem; line-height: 1; margin: 0.2rem 2rem 0.8rem 0; outline: none; }
+.map-pop-when { margin: 0; font-size: 0.85rem; color: var(--dim); font-weight: 600; }
+.map-pop-close {
+  position: absolute; top: 0.5rem; right: 0.5rem; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 50%;
+  background: #FFFFFF; color: var(--text); font-size: 1.3rem; line-height: 1; cursor: pointer;
+}
+.map-pop-close:hover { border-color: var(--text); }
+.map-pop-close:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.pop-group { margin: 0.8rem 0 0.35rem; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--dim); }
+.pop-stats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+.pop-stat { padding: 0.55rem 0.65rem; border: 1px solid var(--line); border-radius: 10px; border-top: 5px solid var(--text); }
+.pop-stat.life { border-top-color: var(--risk-severe); }
+.pop-stat.property { border-top-color: var(--trishuli); }
+.pop-stat b { display: block; font-family: var(--display); font-weight: 400; font-size: 1.6rem; line-height: 1; }
+.pop-stat span { display: block; margin-top: 0.25rem; font-size: 0.8rem; line-height: 1.3; color: var(--dim); }
+.pop-notes { margin: 0.8rem 0 0; padding-left: 1.1rem; }
+.pop-notes li { margin-bottom: 0.35rem; line-height: 1.45; }
+.pop-asof { margin: 0.5rem 0 0; font-size: 0.8rem; color: var(--dim); }
+.pop-sources { margin: 0; padding-left: 1.1rem; font-size: 0.85rem; }
+.pop-sources li { margin-bottom: 0.25rem; }
+.pop-sources a { color: var(--focus); }
+@media (max-width: 700px) {
+  /* On phones the map is small, so the panel becomes a sheet at the bottom of the screen */
+  .map-pop { position: fixed; left: 0.75rem !important; right: 0.75rem !important; top: auto !important; bottom: 0.75rem; width: auto; max-height: 70vh; z-index: 60; }
+  .map-hit circle { r: 50px; }
+}
+
+/* ---------- Wide screens: keep every section inside one centred column (30 Nov 2026) ----------
+   On a 2560px monitor the sections used to spread to the far edges and leave big empty gaps.
+   --gutter grows so the content never gets wider than 84rem and always sits in the middle. */
+:root { --gutter: max(clamp(1.25rem, 5vw, 4rem), calc((100% - 84rem) / 2)); }
+.chapter { padding-inline: var(--gutter); }
+
+/* Rain floods and ice floods: phone and text sit close together, text steps light up in turn */
+@media (min-width: 900px) {
+  .device-story .split { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); column-gap: clamp(2rem, 5vw, 5rem); }
+  .device-story .sticky-col { justify-self: end; }
+  .device-story .step { min-height: 58vh; }
+  .device-story .step:last-child { min-height: 46vh; }
+}
+.device-story .step h3 { font-size: clamp(2rem, 3.4vw, 3.2rem); line-height: 1; margin-bottom: 1rem; }
+.device-story .step h3::before {
+  content: ""; display: block; width: 3rem; height: 6px; border-radius: 3px; margin-bottom: 0.9rem;
+  background: var(--trishuli);
+}
+.device-story .step[data-side="bagmati"] h3::before { background: var(--bagmati); }
+.device-story .step p { font-size: clamp(1.1rem, 1.5vw, 1.3rem); line-height: 1.6; max-width: 34ch; }
+.js .device-story .step { opacity: 0.25; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+.js .device-story .step.active { opacity: 1; transform: none; }
+.js .device-story .step.active h3::before { animation: bar-grow 0.6s ease-out; }
+@keyframes bar-grow { from { width: 0; } to { width: 3rem; } }
+
+/* Seen from space: text on the left, a larger before-and-after picture on the right */
+@media (min-width: 1100px) {
+  .space { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); column-gap: clamp(2.5rem, 5vw, 5rem); align-items: center; }
+  .space .section-title { grid-column: 1; align-self: end; margin-bottom: 1.25rem; }
+  .space .subhead { grid-column: 1; align-self: start; }
+  .space .compare { grid-column: 2; grid-row: 1 / span 2; max-width: none; margin: 0; }
+}
+.js .space .compare-frame { transition: transform 0.8s ease, opacity 0.8s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  .js .device-story .step { opacity: 1; transform: none; transition: none; }
+  .js .device-story .step.active h3::before { animation: none; }
+}
+
+/* Before/after slider: no blue selection flash or ghost image while dragging */
+.compare-frame { cursor: ew-resize; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.compare-frame img { -webkit-user-drag: none; user-drag: none; }
+.compare-frame ::selection, .compare-frame::selection { background: transparent; }
+#compare-range { -webkit-tap-highlight-color: transparent; }
+#compare-range:focus { outline: none; }
+#compare-range:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: 4px; }
+
+/* ---------- River switch (Bagmati: rain / Trishuli: ice) ----------
+   Two real buttons with a pill that slides to the chosen river. Black text on magenta and
+   white text on blue both read clearly. */
+.toggle#river-toggle {
+  position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; padding: 4px;
+  background: #FFFFFF; border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+.toggle#river-toggle::before {
+  content: ""; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px;
+  background: var(--bagmati); transition: transform 0.35s cubic-bezier(0.3, 1.3, 0.5, 1), background-color 0.35s;
+}
+.toggle#river-toggle[data-active="trishuli"]::before { transform: translateX(100%); background: var(--trishuli); }
+.toggle#river-toggle button {
+  position: relative; z-index: 1; min-height: 44px; padding: 0.4rem 1.2rem; border: 0; border-radius: 999px;
+  background: none; font: inherit; font-size: 0.95rem; font-weight: 600; color: var(--dim); cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: color 0.3s, transform 0.15s;
+}
+.toggle#river-toggle button:hover { color: var(--text); }
+.toggle#river-toggle button:active { transform: scale(0.96); }
+.toggle#river-toggle button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.toggle#river-toggle button[data-side="bagmati"].active { color: #000000; }
+.toggle#river-toggle button[data-side="trishuli"].active { color: #FFFFFF; }
+
+/* Rain floods and ice floods: keep the phone and the text in one tight block in the middle */
+@media (min-width: 900px) {
+  .device-story .split { max-width: 68rem; margin-inline: auto; grid-template-columns: auto minmax(0, 34rem); justify-content: center; column-gap: clamp(3rem, 6vw, 6rem); }
+  .device-story .sticky-col { justify-self: center; }
+  .device-story > .section-title { margin-left: max(0px, calc((100% - 68rem) / 2)); }
+}
+@media (prefers-reduced-motion: reduce) { .toggle#river-toggle::before { transition: none; } }
+
+/* ---------- Part 4b. The first days: storyboard (30 Nov 2026) ---------- */
+.sb-head { max-width: 60rem; }
+.sb-hint { margin: 0.5rem 0 1.5rem; font-size: 0.9rem; font-weight: 600; color: var(--dim); }
+.sb-hint span { display: inline-block; animation: sb-nudge 1.6s ease-in-out infinite; }
+@keyframes sb-nudge { 50% { transform: translateX(6px); } }
+.sb-viewport {
+  overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+  margin-inline: calc(-1 * var(--gutter)); padding: 0.5rem var(--gutter) 1.25rem; scrollbar-width: thin;
+}
+.sb-track { display: flex; gap: 1.25rem; width: max-content; }
+.sb-frame {
+  flex: none; width: min(84vw, 26rem); scroll-snap-align: start; display: flex; flex-direction: column;
+  padding: 1.4rem 1.5rem 1.2rem; background: #FFFFFF; color: var(--text);
+  border: 1px solid var(--line); border-top: 8px solid var(--text); border-radius: 18px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.08);
+}
+.sb-life { border-top-color: #FF0000; }
+.sb-cause { border-top-color: #000000; }
+.sb-risk { border-top-color: #FFFF00; box-shadow: inset 0 1px 0 #000, 0 16px 36px rgba(0, 0, 0, 0.08); }
+.sb-rescue { border-top-color: #0000FF; }
+.sb-ready { border-top-color: #00FF00; box-shadow: inset 0 1px 0 #000, 0 16px 36px rgba(0, 0, 0, 0.08); }
+.sb-num { margin: 0; font-family: var(--display); font-size: 3.4rem; line-height: 0.9; color: transparent; -webkit-text-stroke: 1.5px var(--text); opacity: 0.35; }
+.sb-kicker { margin: 0.4rem 0 0.9rem; font-family: var(--body); font-size: 0.85rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); }
+.sb-stat { margin: 0 0 1rem; }
+.sb-stat b { display: block; font-family: var(--display); font-weight: 400; font-size: clamp(2.8rem, 4.6vw, 4.4rem); line-height: 0.9; letter-spacing: -0.01em; }
+.sb-stat span { display: block; margin-top: 0.4rem; font-size: 0.9rem; color: var(--dim); }
+.sb-body { margin: 0 0 1rem; font-size: 1.05rem; line-height: 1.55; }
+.sb-src { margin: auto 0 0; padding-top: 0.8rem; border-top: 1px solid var(--line); font-size: 0.8rem; color: var(--dim); }
+.sb-src a { color: var(--focus); }
+.sb-progress { display: none; }
+.sb-after { margin: 1.5rem 0 0; max-width: 40ch; font-size: clamp(1.1rem, 1.6vw, 1.35rem); font-weight: 600; }
+
+/* Wide screens: the section pins and the row slides left as you scroll (story.js adds .is-pinned) */
+.storyboard.is-pinned { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-top: 5rem; padding-bottom: 2rem; }
+.storyboard.is-pinned .sb-viewport { overflow: hidden; scroll-snap-type: none; }
+.storyboard.is-pinned .sb-frame { width: clamp(20rem, 27vw, 28rem); }
+.storyboard.is-pinned .sb-progress { display: block; height: 4px; margin-top: 0.4rem; background: var(--line); border-radius: 2px; overflow: hidden; }
+.storyboard.is-pinned .sb-progress span { display: block; height: 100%; background: var(--text); transform: scaleX(0); transform-origin: left; }
+@media (max-height: 820px) { .storyboard.is-pinned .sb-body { font-size: 0.95rem; } .storyboard.is-pinned .sb-stat b { font-size: 3rem; } }
+@media (prefers-reduced-motion: reduce) { .sb-hint span { animation: none; } }
+
+/* =====================================================================================
+   Type system (30 Nov 2026): format, pattern and mapping
+   Format:  one type scale (ratio about 1.25, fluid between phone and desktop), one line
+            height and one line length per role, so every block of text is set the same way.
+   Pattern: every section follows the same order: label > title > lead > body > caption > source.
+            The same kind of text always looks the same wherever it appears.
+   Mapping: size and weight match importance (the biggest thing is the main point, the
+            smallest is the source), colour matches meaning (red danger, blue link), and text
+            sits left-aligned so the eye reads down the left edge.
+   ===================================================================================== */
+:root {
+  --fs-display: clamp(3.2rem, 1.6rem + 7vw, 8rem);      /* hero, statement, closing */
+  --fs-h2: clamp(2.5rem, 1.5rem + 4.6vw, 5.75rem);       /* section titles */
+  --fs-h3: clamp(1.7rem, 1.25rem + 1.6vw, 2.6rem);       /* card and step titles (Anton) */
+  --fs-h4: clamp(1.1rem, 1rem + 0.45vw, 1.35rem);        /* small titles in the body face */
+  --fs-lead: clamp(1.2rem, 1.02rem + 0.8vw, 1.6rem);     /* the line under a title */
+  --fs-body: clamp(1.06rem, 0.98rem + 0.3vw, 1.2rem);    /* reading text */
+  --fs-small: 0.95rem;                                   /* text inside cards */
+  --fs-caption: 0.85rem;                                 /* captions and notes */
+  --fs-label: 0.78rem;                                   /* uppercase labels, sources */
+  --lh-display: 0.95; --lh-title: 1.05; --lh-lead: 1.35; --lh-body: 1.6; --lh-caption: 1.45;
+  --measure: 62ch; --measure-lead: 36ch; --measure-caption: 64ch;
+  --space-1: 0.5rem; --space-2: 1rem; --space-3: 1.5rem; --space-4: 2.25rem; --space-5: 3.5rem;
+}
+
+/* Format: reading text */
+body { font-size: var(--fs-body); line-height: var(--lh-body); font-kerning: normal; text-rendering: optimizeLegibility; }
+p { text-wrap: pretty; }
+h1, h2, h3, h4, .display, .subhead, .sb-stat b { text-wrap: balance; }
+.prose, .map-text, .melting-text, .collage-text, .stripes-lede, .honest { max-width: var(--measure); }
+strong, b { font-weight: 650; }
+.number, .sb-stat b, .pop-stat b, .kpi-value, .clock, .stripes-year, .stripes-value { font-variant-numeric: tabular-nums lining-nums; }
+
+/* Pattern 1, label: small, uppercase, spaced out, always the same */
+.part-pill, .tag, .status, .sb-kicker, .pop-group, .know-label, .map-pop-when, .group-title {
+  font-size: var(--fs-label) !important; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; line-height: 1.3;
+}
+.part-pill { margin-bottom: var(--space-3); }
+
+/* Pattern 2, title */
+.section-title { font-size: var(--fs-h2); line-height: var(--lh-display); letter-spacing: -0.01em; max-width: 14ch; margin: 0 0 var(--space-3); }
+.hero-title, .statement .display, .closing .display { font-size: var(--fs-display); line-height: var(--lh-display); }
+.stripes-title, .collage-text .display { font-size: var(--fs-h2); line-height: var(--lh-display); }
+.step h3, .journey-step h3, .know-card h3, .card h3, .card h4, .map-pop h3, .device-story .step h3 {
+  font-size: var(--fs-h3); line-height: var(--lh-title); letter-spacing: 0;
+}
+.sdg-card h3, .panel-card h3, .gap-title, .findings-title { font-size: var(--fs-h4); line-height: 1.3; }
+
+/* Pattern 3, lead: one size and weight for every line that follows a title */
+.subhead, .setup, .closing-statement, .honest, .number-text, .sb-after {
+  font-size: var(--fs-lead); line-height: var(--lh-lead); font-weight: 600; max-width: var(--measure-lead);
+}
+.subhead { margin: 0 0 var(--space-4); }
+.closing-statement { font-weight: 500; }
+
+/* Pattern 4, body inside cards */
+.card p, .panel-card p:not(.panel-num), .gap-row li, .know-card p, .sb-body, .entry p, .device-story .step p, .journey-step p {
+  font-size: var(--fs-small); line-height: 1.55;
+}
+.device-story .step p { font-size: var(--fs-body); }
+
+/* Pattern 5, caption and source: the quietest level */
+.caption, .stripes-credit, .pop-asof, .finding .src, .sb-src, .map-hint, .footer {
+  font-size: var(--fs-caption); line-height: var(--lh-caption);
+}
+.caption { max-width: var(--measure-caption); margin-top: var(--space-1); }
+.sources li { line-height: var(--lh-caption); }
+
+/* Mapping: one vertical rhythm between the levels */
+.chapter > .section-title + .subhead { margin-top: calc(-1 * var(--space-1)); }
+.chapter > p + p { margin-top: 0; }
+.cards, .sdg-cards, .knowing-grid, .evidence-panels, .gap-row { gap: var(--space-2); }
+
+@media (max-width: 600px) {
+  .section-title { max-width: none; }
+  .subhead, .setup { max-width: none; }
+}

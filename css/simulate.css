@@ -1,0 +1,96 @@
+/* simulate.css: the "Simulate" page (simulate.html).
+   Same palette and type as the story (story.css), so the page feels part of the site.
+   The two simulations themselves keep their own dark style in simulations/. */
+
+:root {
+  /* Colour palette (30 Nov 2026): same as story.css */
+  --paper: #FFFFFF;      /* Warm paper: page background */
+  --card: #FFFFFF;       /* raised cards on the paper */
+  --ink: #000000;        /* Deep ink: text and headings */
+  --dim: #4D4D4D;        /* Slate: captions, labels */
+  --line: #D9D9D9;       /* Mist: borders and dividers */
+  --avon: #0000FF;       /* Atlantic blue: focus outline */
+  --device: #000000;     /* Night river: behind the preview pictures */
+  --display: "Anton", "Arial Narrow", Impact, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --gutter: clamp(1rem, 5vw, 4rem);
+}
+
+* { box-sizing: border-box; }
+html { background: var(--paper); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font-family: var(--body); font-size: 1.0625rem; line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+@media (min-width: 900px) { body { font-size: 1.125rem; } }
+a { color: var(--ink); text-underline-offset: 3px; }
+strong { font-weight: 600; }
+p { margin: 0 0 1rem; }
+:focus-visible { outline: 3px solid var(--avon); outline-offset: 3px; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 1rem; top: 4rem; z-index: 50; background: var(--ink); color: var(--paper); padding: 0 1rem; display: inline-flex; align-items: center; min-height: 44px; }
+
+/* Header bar: the phone menu (nav.css) opens just below it */
+.site-header { position: relative; z-index: 30; border-bottom: 1px solid var(--line); }
+
+/* ---------- Intro ---------- */
+.intro { padding: clamp(2.5rem, 8vh, 5.5rem) var(--gutter) clamp(2rem, 5vh, 3rem); max-width: 80rem; margin: 0 auto; }
+.part-pill {
+  display: inline-block; margin: 0 0 1.25rem; padding: 0.3rem 0.85rem;
+  font-size: 0.8rem; font-weight: 600; color: var(--paper); background: var(--ink); border-radius: 999px;
+}
+.display { font-family: var(--display); font-weight: 400; line-height: 0.95; letter-spacing: -0.005em; margin: 0 0 1.5rem; }
+.intro h1 { font-size: clamp(2.6rem, 8vw, 6rem); max-width: 14ch; }
+.lede { max-width: 58ch; font-size: 1.1em; }
+
+/* ---------- The two simulation cards ---------- */
+.sims {
+  display: grid; gap: clamp(1.25rem, 3vw, 2rem);
+  padding: 0 var(--gutter) clamp(3rem, 8vh, 5rem); max-width: 80rem; margin: 0 auto;
+}
+@media (min-width: 860px) { .sims { grid-template-columns: 1fr 1fr; } }
+.sim-card {
+  display: flex; flex-direction: column;
+  background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.08);
+}
+.sim-media { display: block; background: var(--device); aspect-ratio: 16 / 9; overflow: hidden; }
+.sim-media img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
+.sim-card:hover .sim-media img { transform: scale(1.03); }
+.sim-body { display: flex; flex-direction: column; flex: 1; padding: clamp(1.25rem, 3vw, 2rem); }
+.tag { margin: 0 0 0.4rem; font-size: 0.8rem; font-weight: 600; color: var(--dim); letter-spacing: 0.02em; }
+.sim-card h2 { font-family: var(--display); font-weight: 400; font-size: clamp(2rem, 4vw, 2.8rem); line-height: 1; margin: 0 0 1rem; }
+.sim-card .try { margin: 0 0 1.5rem; padding-left: 1.1rem; color: var(--dim); font-size: 0.95em; }
+.sim-card .try li { margin-bottom: 0.25rem; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; align-self: flex-start;
+  margin-top: auto; min-height: 48px; padding: 0 1.4rem; border-radius: 999px;
+  background: var(--ink); color: var(--paper); font-weight: 600; text-decoration: none;
+  transition: background-color 0.2s;
+}
+.btn:hover { background: #333333; }
+.btn .arrow { transition: transform 0.3s; }
+.btn:hover .arrow, .btn:focus-visible .arrow { transform: translateX(6px); }
+
+/* ---------- Notes, links and credits ---------- */
+.notes { border-top: 1px solid var(--line); padding: clamp(2.5rem, 6vh, 4rem) var(--gutter); max-width: 80rem; margin: 0 auto; }
+.notes-grid { display: grid; gap: 1rem 3rem; }
+@media (min-width: 860px) { .notes-grid { grid-template-columns: 1fr 1fr; } }
+.notes h2 { font-size: 1.15rem; margin: 0 0 0.75rem; }
+.notes ul { padding-left: 1.1rem; margin: 0 0 1.5rem; }
+.notes li { margin-bottom: 0.4rem; }
+.disclaimer { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--ink); border-radius: 10px; padding: 1rem 1.25rem; }
+.credits { font-size: 0.9rem; color: var(--dim); }
+.credits a { color: var(--dim); }
+
+/* ---------- Footer (same look as the story's footer) ---------- */
+.footer { border-top: 1px solid var(--line); padding: 2rem var(--gutter) 3rem; font-size: 0.9rem; color: var(--dim); }
+.footer a { color: var(--dim); }
+.footer-nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 0 0 0.5rem; }
+.footer-nav a { display: inline-flex; align-items: center; min-height: 44px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sim-media img, .btn, .btn .arrow { transition: none; }
+  .sim-card:hover .sim-media img { transform: none; }
+}

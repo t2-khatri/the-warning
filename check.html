@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>System check: The Warning</title>
+  <style>
+    :root { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #16232E; background: #F6F4EF; }
+    body { max-width: 60rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; line-height: 1.5; }
+    h1 { margin-bottom: 0.25rem; }
+    .muted { color: #5A6B78; }
+    table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; background: #fff; }
+    th, td { text-align: left; padding: 0.55rem 0.75rem; border-bottom: 1px solid #D5DCE1; vertical-align: top; }
+    .pass { color: #1f6b3d; font-weight: 600; }
+    .warn { color: #8a5409; font-weight: 600; }
+    .fail { color: #a3261f; font-weight: 600; }
+    button { font: inherit; padding: 0.5rem 1rem; border: 1px solid #16232E; background: #fff; border-radius: 6px; cursor: pointer; margin-right: 0.5rem; }
+    :focus-visible { outline: 3px solid #1F6FB2; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>System check</h1>
+    <p class="muted">Tests every library and data source the site depends on. Run it after deploying and again just before submission, and screenshot the results for your testing evidence. <a href="index.html">Back to the story</a></p>
+    <p><button type="button" id="run">Run checks again</button><button type="button" id="copy">Copy results as text</button></p>
+    <p id="summary" role="status" aria-live="polite">Running…</p>
+    <table>
+      <thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Details</th></tr></thead>
+      <tbody id="results"></tbody>
+    </table>
+  </main>
+
+  <!-- The same library URLs as the real pages, so a broken CDN link shows up here -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script src="js/data.js"></script>
+  <script>
+    const rows = [];
+    const tbody = document.getElementById('results');
+    const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    function add(name, status, details) {
+      rows.push({ name, status, details });
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${name}</td><td class="${status}">${status.toUpperCase()}</td><td>${details}</td>`;
+      tbody.appendChild(tr);
+    }
+
+    async function check(name, fn) {
+      try { const [status, details] = await fn(); add(name, status, details); }
+      catch (err) { add(name, 'fail', err.message); }
+    }
+
+    // Which calendar month has the highest average flow? A quick test that the coordinates hit the right river.
+    function wettestMonth(daily) {
+      const sum = Array(12).fill(0), n = Array(12).fill(0);
+      daily.time.forEach((t, i) => {
+        const v = daily.river_discharge[i];
+        if (v == null) return;
+        const m = +t.slice(5, 7) - 1; sum[m] += v; n[m]++;
+      });
+      const avg = sum.map((s, i) => (n[i] ? s / n[i] : 0));
+      return avg.indexOf(Math.max(...avg));
+    }
+
+    async function run() {
+      rows.length = 0; tbody.innerHTML = '';
+      document.getElementById('summary').textContent = 'Running…';
+
+      await check('Three.js library', async () => window.THREE ? ['pass', `Loaded, revision ${THREE.REVISION}`] : ['fail', 'Did not load from cdnjs']);
+      await check('GSAP and ScrollTrigger', async () => (window.gsap && window.ScrollTrigger) ? ['pass', `GSAP ${gsap.version}`] : ['fail', 'Did not load from cdnjs']);
+      await check('Lenis smooth scrolling', async () => window.Lenis ? ['pass', 'Loaded'] : ['warn', 'Did not load; the story still works with normal scrolling']);
+      await check('Temperature data for the warming stripes', async () => {
+        const res = await fetch('data/temperature.json');
+        if (!res.ok) return ['fail', `data/temperature.json replied ${res.status}`];
+        const j = await res.json();
+        const ys = j.years || [];
+        return ys.length >= 100 ? ['pass', `${ys.length} years, ${ys[0].year} to ${ys[ys.length - 1].year}`] : ['fail', `Only ${ys.length} years found`];
+      });
+
+      const expected = { nepal: [5, 6, 7, 8], trishuli: [5, 6, 7, 8] }; // both peak in the Jun–Sep monsoon
+      for (const key of ['nepal', 'trishuli']) {
+        const r = RIVERS[key];
+        const loc = `latitude=${r.lat}&longitude=${r.lon}`;
+        await check(`River flow history: ${r.river}`, async () => {
+          const d = await getJSON(`https://flood-api.open-meteo.com/v1/flood?${loc}&daily=river_discharge&start_date=2005-01-01&end_date=2024-12-31`);
+          const valid = d.daily.river_discharge.filter(v => v != null).length;
+          if (valid < 365) return ['fail', `Only ${valid} days of data at ${r.lat}, ${r.lon}. Try moving the coordinates by 0.1°.`];
+          const m = wettestMonth(d.daily);
+          const ok = expected[key].includes(m);
+          return [ok ? 'pass' : 'warn', `${valid.toLocaleString()} days. Highest average flow in ${MONTHS[m]}${ok ? ', as expected' : '. That is unexpected for this river: check the coordinates'}.`];
+        });
+        await check(`River flow forecast: ${r.river}`, async () => {
+          const d = await getJSON(`https://flood-api.open-meteo.com/v1/flood?${loc}&daily=river_discharge&forecast_days=16`);
+          const v = d.daily.river_discharge.filter(x => x != null);
+          return v.length ? ['pass', `${v.length} forecast days, today about ${Math.round(v[0])} m³/s`] : ['fail', 'No forecast values'];
+        });
+        await check(`Rain and wind forecast: ${r.river}`, async () => {
+          const d = await getJSON(`https://api.open-meteo.com/v1/forecast?${loc}&daily=precipitation_sum,wind_speed_10m_max&forecast_days=3&timezone=auto`);
+          return ['pass', `Today: ${d.daily.precipitation_sum[0]} mm rain, wind up to ${d.daily.wind_speed_10m_max[0]} km/h`];
+        });
+      }
+
+      const f = rows.filter(r => r.status === 'fail').length, w = rows.filter(r => r.status === 'warn').length;
+      document.getElementById('summary').textContent =
+        `${new Date().toLocaleString('en-GB')}: ${rows.length - f - w} passed, ${w} warnings, ${f} failed. Browser: ${navigator.userAgent}`;
+    }
+
+    document.getElementById('run').addEventListener('click', run);
+    document.getElementById('copy').addEventListener('click', async () => {
+      const text = document.getElementById('summary').textContent + '\n' + rows.map(r => `${r.status.toUpperCase()}  ${r.name}: ${r.details}`).join('\n');
+      try { await navigator.clipboard.writeText(text); document.getElementById('copy').textContent = 'Copied'; }
+      catch { alert(text); }
+    });
+    run();
+  </script>
+</body>
+</html>

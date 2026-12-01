@@ -1,0 +1,9 @@
+# macOS and editor files
+.DS_Store
+.claude/
+.vscode/
+
+# Secrets never go to GitHub
+.env
+.env.*
+*.key

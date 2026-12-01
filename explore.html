@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Warning: flood risk dashboard for Nepal</title>
+  <meta name="description" content="The flood risk dashboard from The Warning: river levels against official warning and danger levels, rain, forecasts, 30 years of history and an interactive 3D valley, with the Bagmati and the Trishuli as case studies.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/nav.css">
+</head>
+<body>
+  <a class="skip" href="#data">Skip the charts and go to the data table</a>
+
+  <!-- Shared header (styles in nav.css, phone menu in nav.js) -->
+  <header class="site-header">
+    <a class="logo" href="index.html">THE WARNING<span></span></a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span>Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
+      <ul>
+        <li><a class="nav-prompt" href="index.html">Story</a></li>
+        <li><a href="explore.html" aria-current="page">Explore</a></li>
+        <li><a href="simulate.html">Simulate</a></li>
+      </ul>
+    </nav>
+  </header>
+  <aside class="notice" aria-label="Disclaimer">
+    <p>
+      <strong>Educational demonstration.</strong> This uses modelled data and is not a warning service.
+      For real warnings, follow <a href="https://www.dhm.gov.np/">DHM Nepal</a> or
+      <a href="https://bipadportal.gov.np/">the BIPAD disaster portal</a>.
+    </p>
+  </aside>
+
+  <main class="dash" id="main">
+
+    <!-- ===== Title and the one row of filters that scopes everything below ===== -->
+    <div class="dash-head">
+      <div class="dash-title">
+        <p class="back"><a href="index.html">&#8592; Back to the story</a></p>
+        <h1>Flood risk dashboard</h1>
+        <p class="lede">How close two case-study rivers are to danger right now, the rain-fed Bagmati in Kathmandu and the glacier-fed Trishuli in Nuwakot, measured against official warning levels and 30 years of their own history.</p>
+      </div>
+      <div class="filters" role="group" aria-label="Dashboard filters">
+        <div class="filter">
+          <span class="filter-label" id="river-label">River</span>
+          <div class="switch" role="group" aria-labelledby="river-label">
+            <button type="button" data-river="nepal" aria-pressed="true"><span class="swatch bag" aria-hidden="true"></span>Bagmati</button>
+            <button type="button" data-river="trishuli" aria-pressed="false"><span class="swatch tri" aria-hidden="true"></span>Trishuli</button>
+          </div>
+        </div>
+        <div class="filter">
+          <span class="filter-label" id="view-label">Time range</span>
+          <div class="switch" role="group" aria-labelledby="view-label">
+            <button type="button" data-mode="live" aria-pressed="true">Last 30 days + forecast</button>
+            <button type="button" data-mode="replay" aria-pressed="false" id="replay">Record flood</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Key figures for the selected day ===== -->
+    <section class="kpis" aria-label="Key figures for the selected day">
+      <article class="kpi">
+        <p class="kpi-label" id="kpi-flow-label">River flow</p>
+        <p class="kpi-value" id="kpi-flow">–</p>
+        <p class="kpi-delta" id="kpi-flow-delta"></p>
+      </article>
+      <article class="kpi">
+        <p class="kpi-label">Compared with every day since <span id="kpi-since">1995</span></p>
+        <p class="kpi-value" id="kpi-rank">–</p>
+        <div class="meter" aria-hidden="true">
+          <span class="meter-fill" id="kpi-meter"></span>
+          <span class="meter-tick" style="--at:95%"></span>
+          <span class="meter-tick" style="--at:99%"></span>
+        </div>
+        <p class="kpi-delta" id="kpi-rank-note"></p>
+      </article>
+      <article class="kpi">
+        <p class="kpi-label" id="kpi-peak-label">Forecast peak, next 16 days</p>
+        <p class="kpi-value" id="kpi-peak">–</p>
+        <p class="kpi-delta" id="kpi-peak-note"></p>
+      </article>
+      <article class="kpi">
+        <p class="kpi-label">Rain, last 7 days</p>
+        <p class="kpi-value" id="kpi-rain">–</p>
+        <p class="kpi-delta" id="kpi-rain-note"></p>
+      </article>
+      <article class="kpi">
+        <p class="kpi-label">Highest flow since <span id="kpi-since-2">1995</span></p>
+        <p class="kpi-value" id="record">–</p>
+        <p class="kpi-delta" id="kpi-record-note"></p>
+      </article>
+    </section>
+
+    <!-- ===== 3D valley and today's status ===== -->
+    <div class="row-main">
+      <section class="card stage-card" aria-label="3D model of the river valley">
+        <div class="stage">
+          <canvas id="scene" aria-hidden="true"></canvas>
+          <p class="hint">Drag to look around. Scroll to zoom. Select the gauge post or a building for details.</p>
+          <div id="loading" class="loading" role="status">Loading 30 years of river data…</div>
+        </div>
+      </section>
+
+      <aside class="card status-card" aria-label="Status for the selected day">
+        <div id="status" class="status normal" aria-live="polite">
+          <p class="status-title" id="status-title">Loading</p>
+          <p class="status-text" id="status-text"></p>
+        </div>
+        <dl class="readings">
+          <div><dt>River flow</dt><dd id="flow">–</dd></div>
+          <div><dt>Rain that day</dt><dd id="rain">–</dd></div>
+          <div><dt>Strongest wind</dt><dd id="wind">–</dd></div>
+        </dl>
+        <p class="buildings" id="buildings"></p>
+        <div id="outlook" class="outlook">
+          <p id="outlook-text"></p>
+          <button type="button" class="btn small" id="outlook-jump" hidden>Show that day</button>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn quiet" id="gauge-info">About the gauge rings</button>
+        </div>
+        <p class="season" id="season"></p>
+        <p class="official">Official warnings: <a id="official" href="#">–</a></p>
+        <p class="source" id="source"></p>
+      </aside>
+    </div>
+
+    <!-- ===== Main time series: flow, then rain on its own axis, sharing the same days ===== -->
+    <section class="card chart-card" aria-labelledby="flow-title">
+      <header class="card-head">
+        <div>
+          <h2 id="flow-title">River flow</h2>
+          <p class="card-sub" id="flow-sub">Daily flow in cubic metres per second. Select a day to update the whole dashboard.</p>
+        </div>
+        <ul class="legend" aria-label="Legend">
+          <li><span class="key key-line"></span>River flow</li>
+          <li><span class="key key-high"></span>Unusually high (top 5% of days)</li>
+          <li><span class="key key-extreme"></span>Extreme (top 1%)</li>
+          <li><span class="key key-forecast"></span>Forecast</li>
+        </ul>
+      </header>
+      <div class="chart-wrap"><svg id="chart-flow" class="chart" role="img" aria-label="River flow chart"></svg></div>
+      <h3 class="mini-title" id="rain-title">Daily rain, millimetres</h3>
+      <div class="chart-wrap"><svg id="chart-rain" class="chart chart-short" role="img" aria-label="Daily rain chart"></svg></div>
+      <div class="scrub-row">
+        <button type="button" class="btn" id="play">Play</button>
+        <input type="range" id="scrub" min="0" max="1" value="0" step="1" aria-label="Choose a day">
+        <output id="day" for="scrub">–</output>
+      </div>
+    </section>
+
+    <!-- ===== Measured on the ground: DHM gauge through the BIPAD portal ===== -->
+    <section class="card chart-card" aria-labelledby="gauge-title">
+      <header class="card-head">
+        <div>
+          <h2 id="gauge-title">Measured river level: <span id="gauge-name">DHM gauge</span></h2>
+          <p class="card-sub">Water level measured by Nepal's Department of Hydrology and Meteorology over the last 48 hours, with DHM's own warning and danger levels for this gauge.</p>
+        </div>
+        <ul class="legend" aria-label="Legend">
+          <li><span class="key key-line"></span>Measured level</li>
+          <li><span class="key key-high"></span>DHM warning level</li>
+          <li><span class="key key-extreme"></span>DHM danger level</li>
+        </ul>
+      </header>
+      <p class="gauge-status" id="gauge-status" aria-live="polite">Loading the latest reading…</p>
+      <div class="chart-wrap"><svg id="chart-gauge" class="chart chart-mid" role="img" aria-label="Measured river level chart"></svg></div>
+      <p class="card-sub gauge-source">Source: <a href="https://www.dhm.gov.np/hydrology/river-watch">DHM River Watch</a>, read live through Nepal's <a href="https://bipadportal.gov.np/">BIPAD portal</a>. This page only shows DHM's readings and levels; it does not set its own.</p>
+    </section>
+
+    <!-- ===== Analysis: context from 30 years of history ===== -->
+    <h2 class="section-title">Thirty years of context</h2>
+    <div class="row-analysis">
+      <section class="card" aria-labelledby="season-title">
+        <header class="card-head">
+          <div>
+            <h2 id="season-title">Seasonal pattern</h2>
+            <p class="card-sub">Typical daily flow in each month since <span class="since">1995</span>. The line is the middle day; the band covers 8 in 10 days.</p>
+          </div>
+          <ul class="legend" aria-label="Legend">
+            <li><span class="key key-line"></span>Middle day (median)</li>
+            <li><span class="key key-band"></span>10th to 90th percentile</li>
+            <li><span class="key key-dot"></span>Last 30 days, average</li>
+          </ul>
+        </header>
+        <div class="chart-wrap"><svg id="chart-season" class="chart" role="img" aria-label="Seasonal pattern chart"></svg></div>
+      </section>
+
+      <section class="card" aria-labelledby="dist-title">
+        <header class="card-head">
+          <div>
+            <h2 id="dist-title">How unusual is the selected day?</h2>
+            <p class="card-sub">Share of all days since <span class="since">1995</span> at each flow. The flow scale grows by ten at each step, so floods and quiet days fit on one chart.</p>
+          </div>
+          <ul class="legend" aria-label="Legend">
+            <li><span class="key key-bar"></span>Share of days</li>
+            <li><span class="key key-sel"></span>Selected day</li>
+          </ul>
+        </header>
+        <div class="chart-wrap"><svg id="chart-dist" class="chart" role="img" aria-label="Flow distribution chart"></svg></div>
+      </section>
+
+      <section class="card" aria-labelledby="annual-title">
+        <header class="card-head">
+          <div>
+            <h2 id="annual-title">Biggest flow each year</h2>
+            <p class="card-sub">The single highest day in each complete year. A pattern here comes from one computer model, so it is not proof of a climate trend.</p>
+          </div>
+          <ul class="legend" aria-label="Legend">
+            <li><span class="key key-bar"></span>Yearly peak</li>
+            <li><span class="key key-sel"></span>Record year</li>
+          </ul>
+        </header>
+        <div class="chart-wrap"><svg id="chart-annual" class="chart" role="img" aria-label="Yearly peak flow chart"></svg></div>
+      </section>
+
+      <section class="card" aria-labelledby="compare-title">
+        <header class="card-head">
+          <div>
+            <h2 id="compare-title">Case-study rivers compared</h2>
+            <p class="card-sub">Each river's flow divided by its own typical day, so a big and a small river share one scale. 1&times; is a typical day; 10&times; is ten times more water.</p>
+          </div>
+          <ul class="legend" aria-label="Legend">
+            <li><span class="key key-line bag"></span>Bagmati</li>
+            <li><span class="key key-line tri"></span>Trishuli</li>
+          </ul>
+        </header>
+        <div class="chart-wrap"><svg id="chart-compare" class="chart" role="img" aria-label="Case-study rivers compared chart"></svg></div>
+      </section>
+    </div>
+    <p class="sdg-note">Part of a project on UN <a href="https://sdgs.un.org/goals/goal13">SDG 13: Climate Action</a>, with links to SDG 11 (safer cities) and SDG 17 (open data).</p>
+  </main>
+
+  <div class="tooltip" id="tooltip" role="status" hidden></div>
+
+  <section id="data" class="data" aria-labelledby="data-title">
+    <h2 id="data-title">The data behind the dashboard</h2>
+    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="table-caption">
+      <table>
+        <caption id="table-caption"></caption>
+        <thead><tr><th scope="col">Day</th><th scope="col">Flow (m³/s)</th><th scope="col">Rain (mm)</th><th scope="col">Wind (km/h)</th><th scope="col">Level</th></tr></thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+
+    <h2>How the levels work</h2>
+    <p>Each river is compared with its own daily flows since 1995, because a normal day on the Trishuli would be a flood on a smaller river. A day is <strong>unusually high</strong> when its flow is higher than 95% of past days, and <strong>extreme</strong> when it is higher than 99%. The early warning looks through the 16-day forecast for the first day that crosses one of these lines.</p>
+    <p>River flow comes from a global computer model, not a gauge in the water, so it can differ from what is measured on the ground. These levels are the model's own, not DHM's official warning and danger levels for each gauge. The model also cannot forecast a glacial lake bursting or ice collapsing, which is how the Trishuli's deadliest recent floods began. That is why this site is a demonstration and not a warning service.</p>
+
+    <h2>Sources and credits</h2>
+    <ul class="credits">
+      <li>River flow: <a href="https://open-meteo.com/en/docs/flood-api">Open-Meteo Global Flood API</a>, using GloFAS data from the Copernicus Emergency Management Service. Licensed CC BY 4.0.</li>
+      <li>Rain and wind: <a href="https://open-meteo.com/">Open-Meteo</a> weather forecast API. Licensed CC BY 4.0.</li>
+      <li>Measured river levels, warning and danger levels: <a href="https://www.dhm.gov.np/hydrology/river-watch">Department of Hydrology and Meteorology, Nepal</a>, through the <a href="https://bipadportal.gov.np/">BIPAD portal</a> (Government of Nepal).</li>
+      <li>Charts: drawn by this project in SVG with plain JavaScript (<code>js/charts.js</code>).</li>
+      <li>3D graphics: <a href="https://threejs.org/">Three.js</a> r128 and OrbitControls, MIT licence.</li>
+      <li>Typeface: IBM Plex, SIL Open Font Licence.</li>
+    </ul>
+  </section>
+
+  <div id="info" class="info" role="dialog" aria-labelledby="info-title" hidden>
+    <p class="info-title" id="info-title">Details</p>
+    <p id="info-text"></p>
+    <button type="button" class="btn small" id="info-close">Close</button>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
