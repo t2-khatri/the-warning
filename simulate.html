@@ -1,111 +1,15 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en-GB">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>The Warning: simulations</title>
-  <meta name="description" content="Two interactive 3D simulations: a riverside factory that pollutes more with every upgrade, and a coal power station whose carbon dioxide traps the planet's heat.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans:wght@400;600&display=swap">
-  <link rel="stylesheet" href="css/simulate.css">
-  <link rel="stylesheet" href="css/nav.css">
+  <!-- The simulations now live on the dashboard (explore.html). This page only sends old links there. -->
+  <meta http-equiv="refresh" content="0; url=explore.html#simulations">
+  <link rel="canonical" href="explore.html#simulations">
+  <script>location.replace('explore.html#simulations');</script>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to the simulations</a>
-
-  <!-- Shared header (styles in nav.css, phone menu in nav.js) -->
-  <header class="site-header">
-    <a class="logo" href="index.html">THE WARNING<span></span></a>
-    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span>Menu</button>
-    <nav class="site-nav" id="site-nav" aria-label="Main">
-      <ul>
-        <li><a href="index.html">Story</a></li>
-        <li><a href="explore.html">Explore</a></li>
-        <li><a href="simulate.html" aria-current="page">Simulate</a></li>
-      </ul>
-    </nav>
-  </header>
-
-  <main id="main">
-    <!-- ===== Intro ===== -->
-    <section class="intro" aria-labelledby="page-title">
-      <p class="part-pill">Two simulations</p>
-      <h1 id="page-title" class="display">Turn it up. Watch who pays.</h1>
-      <p class="lede">The story follows a flood from cause to damage. These simulations step back to what sits behind them: industry that earns more the more it burns and dumps, and the heat that burning traps around the planet. Push each one from level 1 to level 5 and watch the cost move off the balance sheet and onto the land, the water and the air.</p>
-    </section>
-
-    <!-- ===== The two simulations (each opens full screen) ===== -->
-    <section class="sims" aria-label="Choose a simulation">
-      <article class="sim-card" aria-labelledby="ashford-title">
-        <a class="sim-media" href="simulations/ashford-works.html" tabindex="-1" aria-hidden="true">
-          <img src="assets/sim-ashford-works.jpg" alt="" width="1280" height="720" loading="lazy">
-        </a>
-        <div class="sim-body">
-          <p class="tag">Simulation 1 · Air, water and land</p>
-          <h2 id="ashford-title">Ashford Works</h2>
-          <p>A riverside factory you can make more “efficient”. Every upgrade adds output and profit, and more smoke, toxic water and dead ground. Downstream the river turns black and dead fish float on it, the birds leave, and the fields die back from the factory outwards.</p>
-          <ul class="try">
-            <li>Raise production from level 1 to 5</li>
-            <li>Run faster, add machines, cut costs</li>
-            <li>Fly over the factory, the river and the village</li>
-          </ul>
-          <a class="btn" href="simulations/ashford-works.html">Open Ashford Works <span class="arrow" aria-hidden="true">&#8594;</span></a>
-        </div>
-      </article>
-
-      <article class="sim-card" aria-labelledby="carbon-title">
-        <a class="sim-media" href="simulations/carbon-blanket.html" tabindex="-1" aria-hidden="true">
-          <img src="assets/sim-carbon-blanket.jpg" alt="" width="1280" height="720" loading="lazy">
-        </a>
-        <div class="sim-body">
-          <p class="tag">Simulation 2 · Carbon and heat</p>
-          <h2 id="carbon-title">Carbon Blanket</h2>
-          <p>A coal power station, cut open: furnace, boiler, steam, turbine and generator. Its smoke breaks apart into carbon dioxide molecules that gather in a blanket around the Earth. Sunlight passes through, but the heat the ground gives off is sent back down, so the land warms and the ice cap shrinks. Turn production down and the blanket stays: carbon dioxide is taken back out of the air only slowly.</p>
-          <ul class="try">
-            <li>Raise production from level 1 to 5</li>
-            <li>Run faster, add boilers, burn cheaper coal</li>
-            <li>Space pauses, R resets</li>
-          </ul>
-          <a class="btn" href="simulations/carbon-blanket.html">Open Carbon Blanket <span class="arrow" aria-hidden="true">&#8594;</span></a>
-        </div>
-      </article>
-    </section>
-
-    <!-- ===== How to use them, the link to the story, credits ===== -->
-    <section class="notes" aria-label="About the simulations">
-      <div class="notes-grid">
-        <div>
-          <h2>Before you start</h2>
-          <ul>
-            <li>Each simulation opens full screen. Use <strong>All simulations</strong>, top left, to come back here.</li>
-            <li>Drag to look around, scroll or pinch to zoom, or use the camera buttons along the bottom.</li>
-            <li>Sound stays off until you press <strong>Sound</strong>.</li>
-            <li>They need 3D graphics (WebGL), which most phones and laptops from the last few years have. On older devices the picture gets softer so the motion stays smooth.</li>
-          </ul>
-        </div>
-        <div>
-          <h2>How this links to the story</h2>
-          <p>In <a href="index.html">the story</a>, carbon dioxide reaches about 432 parts per million in 2026, against about 280 before industry, and Himalayan glaciers are losing ice twice as fast as before 2000. Carbon Blanket shows the mechanism: more carbon dioxide means less heat escapes to space.</p>
-          <p class="disclaimer"><strong>These are models, not measurements.</strong> Ashford Works is a made-up place. The output, profit, air, water, temperature and ice figures in both simulations are invented to show an idea and do not describe any real factory or power station.</p>
-        </div>
-      </div>
-
-      <h2>Credits</h2>
-      <ul class="credits">
-        <li>3D graphics: <a href="https://threejs.org/">Three.js</a> r128 with its OrbitControls, BufferGeometryUtils and post-processing add-ons (bloom; depth of field in Ashford Works), MIT licence. The library is included in each page, so the simulations also work offline.</li>
-        <li>Sky in Ashford Works: the Three.js Sky add-on, based on Preetham, Shirley and Smits (1999), “A Practical Analytic Model for Daylight”.</li>
-        <li>Sound: made in the browser with the Web Audio API; no recordings are used.</li>
-        <li>Typefaces in the simulations: Barlow Condensed, Public Sans and JetBrains Mono (SIL Open Font Licence).</li>
-      </ul>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <p class="footer-nav"><a href="index.html">The story</a> <a href="index.html#sources">Research</a> <a href="explore.html">Explore the rivers</a></p>
-    <p>A student project for Creative &amp; Physical Computing, UWE Bristol. Educational demonstration only, not a warning service.</p>
-  </footer>
-
-  <script src="js/nav.js"></script>
+  <p>The simulations have moved to the dashboard. <a href="explore.html#simulations">Go to the simulations</a>.</p>
 </body>
 </html>

@@ -314,3 +314,51 @@ h1 { font-size: var(--fs-h1); line-height: 1; letter-spacing: -0.015em; margin-b
 table { font-variant-numeric: tabular-nums lining-nums; }
 th { font-size: var(--fs-label); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .data p, .credits { max-width: 66ch; line-height: 1.6; }
+
+
+/* ---------- 7 Dec 2026: no 3D valley; the status card spans the row ---------- */
+.row-main.no-stage { grid-template-columns: 1fr; }
+.row-main.no-stage .status-card { position: relative; display: grid; gap: 0.25rem 2rem; align-items: start; }
+@media (min-width: 900px) {
+  .row-main.no-stage .status-card { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .row-main.no-stage .status-card > .status, .row-main.no-stage .status-card > .readings { grid-column: 1; }
+  .row-main.no-stage .status-card > :not(.status):not(.readings):not(.loading) { grid-column: 2; }
+  .row-main.no-stage .status-card > .status { grid-row: 1; }
+  .row-main.no-stage .status-card > .readings { grid-row: 2 / span 4; }
+}
+.row-main.no-stage .loading { border-radius: var(--radius); z-index: 2; }
+.buildings:empty { display: none; }
+
+/* ---------- Two simulations (moved from simulate.html) ---------- */
+.sims-section { margin-top: 2.5rem; padding-top: 2.5rem; border-top: 1px solid var(--line); }
+.sims-intro { max-width: 46rem; margin-bottom: 1.5rem; }
+.sims-pill { display: inline-block; margin: 0 0 1rem; padding: 0.3rem 0.85rem; border-radius: 999px; background: var(--link); color: #FFFFFF; font-size: var(--fs-label, 0.75rem); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.sims-section h2 { font-family: var(--condensed); font-weight: 600; font-size: var(--fs-h1, 2.6rem); line-height: 1; letter-spacing: -0.015em; margin: 0 0 0.9rem; }
+.sims-lede { font-size: 1.1rem; line-height: 1.5; max-width: 60ch; margin: 0; }
+.sims { display: grid; gap: 1rem; }
+@media (min-width: 860px) { .sims { grid-template-columns: 1fr 1fr; } }
+.sim-card { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.07); }
+.sim-media { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: #000000; }
+.sim-media img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
+.sim-card:hover .sim-media img { transform: scale(1.03); }
+.sim-body { display: flex; flex-direction: column; flex: 1; padding: 1.25rem 1.4rem 1.4rem; }
+.sim-tag { margin: 0 0 0.4rem; font-size: var(--fs-label, 0.75rem); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.sim-card h3 { font-family: var(--condensed); font-weight: 600; font-size: var(--fs-h2, 1.6rem); line-height: 1.1; margin: 0 0 0.75rem; }
+.sim-card p { margin: 0 0 1rem; line-height: 1.55; }
+.sim-card .try { margin: 0 0 1.25rem; padding-left: 1.1rem; color: var(--muted); font-size: var(--fs-small, 0.92rem); }
+.sim-card .try li { margin-bottom: 0.25rem; }
+.sim-btn { display: inline-flex; align-items: center; gap: 0.6rem; align-self: flex-start; margin-top: auto; min-height: 46px; padding: 0 1.3rem; border-radius: 999px; background: var(--link); color: #FFFFFF; font-weight: 600; text-decoration: none; transition: filter 0.2s; }
+.sim-btn:hover { filter: brightness(0.85); }
+.sim-btn .arrow { transition: transform 0.3s; }
+.sim-btn:hover .arrow, .sim-btn:focus-visible .arrow { transform: translateX(6px); }
+.sims-notes { display: grid; gap: 0.5rem 2.5rem; margin-top: 1.75rem; }
+@media (min-width: 860px) { .sims-notes { grid-template-columns: 1fr 1fr; } }
+.sims-notes h3 { font-size: var(--fs-h3, 1.1rem); margin: 0 0 0.6rem; }
+.sims-notes ul { margin: 0 0 1rem; padding-left: 1.1rem; }
+.sims-notes li { margin-bottom: 0.35rem; line-height: 1.5; }
+.sims-notes p { line-height: 1.55; max-width: 62ch; }
+.sims-disclaimer { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--mark, #000); border-radius: 10px; padding: 0.9rem 1.1rem; }
+@media (prefers-reduced-motion: reduce) {
+  .sim-media img, .sim-btn, .sim-btn .arrow { transition: none; }
+  .sim-card:hover .sim-media img { transform: none; }
+}

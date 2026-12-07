@@ -29,7 +29,10 @@ const LEVELS = [
 const RIVER_COLOURS = { nepal: '#F304FF', trishuli: '#0000FF' }; // validated pair (see style.css)
 const SHORT_NAMES = { nepal: 'Bagmati', trishuli: 'Trishuli' };
 
-const scene3d = new RiverScene($('scene'), showInfo);
+// The 3D valley was taken off the dashboard (7 Dec 2026). This stand-in keeps the rest of the code
+// working unchanged; if a #scene canvas and scene.js come back, the real scene is used again.
+const NO_SCENE = { houses: [], setLandscape() {}, setRiverColour() {}, setThresholds() {}, setState() {}, yFor: () => 0, floodedAt: () => 0 };
+const scene3d = $('scene') && typeof RiverScene !== 'undefined' ? new RiverScene($('scene'), showInfo) : NO_SCENE;
 const cache = {};
 const state = { key: null, data: null, mode: 'live', idx: 0, timer: null };
 
@@ -133,7 +136,7 @@ function update(instant = false) {
   els.wind.textContent = d.wind == null ? '–' : `${fmt(d.wind)} km/h`;
 
   const n = scene3d.floodedAt(waterLevel);
-  els.buildings.textContent = `In the model, water reaches ${n} of ${scene3d.houses.length} buildings.`;
+  els.buildings.textContent = scene3d.houses.length ? `In the model, water reaches ${n} of ${scene3d.houses.length} buildings.` : '';
 
   const when = d.date === state.data.today ? ' (today)' : d.forecast ? ' (forecast)' : '';
   const dayOpts = state.mode === 'replay'
@@ -389,7 +392,7 @@ document.querySelectorAll('button[data-river]').forEach(b => b.addEventListener(
 document.querySelectorAll('button[data-mode]').forEach(b => b.addEventListener('click', () => state.data && b.dataset.mode !== state.mode && setMode(b.dataset.mode)));
 els.scrub.addEventListener('input', () => { stop(); state.idx = +els.scrub.value; update(); });
 els.play.addEventListener('click', play);
-els.gaugeInfo.addEventListener('click', () => showInfo({ type: 'gauge' }));
+if (els.gaugeInfo) els.gaugeInfo.addEventListener('click', () => showInfo({ type: 'gauge' }));
 els.infoClose.addEventListener('click', hideInfo);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { hideInfo(); Charts.hideTip(); } });
 

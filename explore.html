@@ -22,7 +22,6 @@
       <ul>
         <li><a class="nav-prompt" href="index.html">Story</a></li>
         <li><a href="explore.html" aria-current="page">Explore</a></li>
-        <li><a href="simulate.html">Simulate</a></li>
       </ul>
     </nav>
   </header>
@@ -95,17 +94,10 @@
       </article>
     </section>
 
-    <!-- ===== 3D valley and today's status ===== -->
-    <div class="row-main">
-      <section class="card stage-card" aria-label="3D model of the river valley">
-        <div class="stage">
-          <canvas id="scene" aria-hidden="true"></canvas>
-          <p class="hint">Drag to look around. Scroll to zoom. Select the gauge post or a building for details.</p>
-          <div id="loading" class="loading" role="status">Loading 30 years of river data…</div>
-        </div>
-      </section>
-
+    <!-- ===== Today's status (the 3D valley was removed on 7 Dec 2026) ===== -->
+    <div class="row-main no-stage">
       <aside class="card status-card" aria-label="Status for the selected day">
+        <div id="loading" class="loading" role="status">Loading 30 years of river data…</div>
         <div id="status" class="status normal" aria-live="polite">
           <p class="status-title" id="status-title">Loading</p>
           <p class="status-text" id="status-text"></p>
@@ -119,9 +111,6 @@
         <div id="outlook" class="outlook">
           <p id="outlook-text"></p>
           <button type="button" class="btn small" id="outlook-jump" hidden>Show that day</button>
-        </div>
-        <div class="actions">
-          <button type="button" class="btn quiet" id="gauge-info">About the gauge rings</button>
         </div>
         <p class="season" id="season"></p>
         <p class="official">Official warnings: <a id="official" href="#">–</a></p>
@@ -231,6 +220,68 @@
         <div class="chart-wrap"><svg id="chart-compare" class="chart" role="img" aria-label="Case-study rivers compared chart"></svg></div>
       </section>
     </div>
+    <!-- ===== Two simulations (moved here from simulate.html; each opens full screen) ===== -->
+    <section class="sims-section" id="simulations" aria-labelledby="sims-title">
+      <div class="sims-intro">
+        <p class="sims-pill">Two simulations</p>
+        <h2 id="sims-title">Turn it up. Watch who pays.</h2>
+        <p class="sims-lede">The story follows a flood from cause to damage. These simulations step back to what sits behind them: industry that earns more the more it burns and dumps, and the heat that burning traps around the planet. Push each one from level 1 to level 5 and watch the cost move off the balance sheet and onto the land, the water and the air.</p>
+      </div>
+
+      <div class="sims">
+        <article class="sim-card" aria-labelledby="ashford-title">
+          <a class="sim-media" href="simulations/ashford-works.html" tabindex="-1" aria-hidden="true">
+            <img src="assets/sim-ashford-works.jpg" alt="" width="1280" height="720" loading="lazy">
+          </a>
+          <div class="sim-body">
+            <p class="sim-tag">Simulation 1 · Air, water and land</p>
+            <h3 id="ashford-title">Ashford Works</h3>
+            <p>A riverside factory you can make more “efficient”. Every upgrade adds output and profit, and more smoke, toxic water and dead ground. Downstream the river turns black and dead fish float on it, the birds leave, and the fields die back from the factory outwards.</p>
+            <ul class="try">
+              <li>Raise production from level 1 to 5</li>
+              <li>Run faster, add machines, cut costs</li>
+              <li>Fly over the factory, the river and the village</li>
+            </ul>
+            <a class="sim-btn" href="simulations/ashford-works.html">Open Ashford Works <span class="arrow" aria-hidden="true">&#8594;</span></a>
+          </div>
+        </article>
+
+        <article class="sim-card" aria-labelledby="carbon-title">
+          <a class="sim-media" href="simulations/carbon-blanket.html" tabindex="-1" aria-hidden="true">
+            <img src="assets/sim-carbon-blanket.jpg" alt="" width="1280" height="720" loading="lazy">
+          </a>
+          <div class="sim-body">
+            <p class="sim-tag">Simulation 2 · Carbon and heat</p>
+            <h3 id="carbon-title">Carbon Blanket</h3>
+            <p>A coal power station, cut open: furnace, boiler, steam, turbine and generator. Its smoke breaks apart into carbon dioxide molecules that gather in a blanket around the Earth. Sunlight passes through, but the heat the ground gives off is sent back down, so the land warms and the ice cap shrinks. Turn production down and the blanket stays: carbon dioxide is taken back out of the air only slowly.</p>
+            <ul class="try">
+              <li>Raise production from level 1 to 5</li>
+              <li>Run faster, add boilers, burn cheaper coal</li>
+              <li>Space pauses, R resets</li>
+            </ul>
+            <a class="sim-btn" href="simulations/carbon-blanket.html">Open Carbon Blanket <span class="arrow" aria-hidden="true">&#8594;</span></a>
+          </div>
+        </article>
+      </div>
+
+      <div class="sims-notes">
+        <div>
+          <h3>Before you start</h3>
+          <ul>
+            <li>Each simulation opens full screen. Use <strong>All simulations</strong>, top left, to come back.</li>
+            <li>Drag to look around, scroll or pinch to zoom, or use the camera buttons along the bottom.</li>
+            <li>Sound stays off until you press <strong>Sound</strong>.</li>
+            <li>They need 3D graphics (WebGL), which most phones and laptops from the last few years have. On older devices the picture gets softer so the motion stays smooth.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>How this links to the story</h3>
+          <p>In <a href="index.html">the story</a>, carbon dioxide reaches about 432 parts per million in 2026, against about 280 before industry, and Himalayan glaciers are losing ice twice as fast as before 2000. Carbon Blanket shows the mechanism: more carbon dioxide means less heat escapes to space.</p>
+          <p class="sims-disclaimer"><strong>These are models, not measurements.</strong> Ashford Works is a made-up place. The output, profit, air, water, temperature and ice figures in both simulations are invented to show an idea and do not describe any real factory or power station.</p>
+        </div>
+      </div>
+    </section>
+
     <p class="sdg-note">Part of a project on UN <a href="https://sdgs.un.org/goals/goal13">SDG 13: Climate Action</a>, with links to SDG 11 (safer cities) and SDG 17 (open data).</p>
   </main>
 
@@ -256,7 +307,7 @@
       <li>Rain and wind: <a href="https://open-meteo.com/">Open-Meteo</a> weather forecast API. Licensed CC BY 4.0.</li>
       <li>Measured river levels, warning and danger levels: <a href="https://www.dhm.gov.np/hydrology/river-watch">Department of Hydrology and Meteorology, Nepal</a>, through the <a href="https://bipadportal.gov.np/">BIPAD portal</a> (Government of Nepal).</li>
       <li>Charts: drawn by this project in SVG with plain JavaScript (<code>js/charts.js</code>).</li>
-      <li>3D graphics: <a href="https://threejs.org/">Three.js</a> r128 and OrbitControls, MIT licence.</li>
+      <li>Simulations: <a href="https://threejs.org/">Three.js</a> r128 with its OrbitControls, BufferGeometryUtils and post-processing add-ons, MIT licence. Sky in Ashford Works: the Three.js Sky add-on, based on Preetham, Shirley and Smits (1999). Sound made in the browser with the Web Audio API. Typefaces in the simulations: Barlow Condensed, Public Sans and JetBrains Mono (SIL Open Font Licence).</li>
       <li>Typeface: IBM Plex, SIL Open Font Licence.</li>
     </ul>
   </section>
@@ -267,11 +318,8 @@
     <button type="button" class="btn small" id="info-close">Close</button>
   </div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="js/nav.js"></script>
   <script src="js/data.js"></script>
-  <script src="js/scene.js"></script>
   <script src="js/charts.js"></script>
   <script src="js/main.js"></script>
 </body>
