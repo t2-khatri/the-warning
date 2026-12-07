@@ -6,9 +6,12 @@ const RIVERS = {
   nepal: {
     key: 'nepal',
     river: 'Bagmati River',
-    place: 'Kathmandu, Nepal',
-    // GloFAS works on a 5 km grid: check these coordinates land on the Bagmati (see README).
-    lat: 27.70, lon: 85.32,
+    place: 'Chobhar, south of Kathmandu, Nepal',
+    // GloFAS works on a 5 km grid. 27.70, 85.32 landed on a small stream (typical day about 1 m³/s,
+    // no real peak in Sept 2024). This cell is the Bagmati at Chobhar and Khokana, where the
+    // Kathmandu Valley drains out: typical day about 6 m³/s and a peak of about 705 m³/s on
+    // 28 Sep 2024 (checked in the Open-Meteo flood API, 7 Dec 2026, data 2015 to 2024).
+    lat: 27.675, lon: 85.275,
     landscape: 'lowland', // a city on the floor of the Kathmandu Valley
     season: 'Floods here mostly come in the June to September monsoon, when heavy rain falls on steep mountain slopes.',
     official: { name: 'Department of Hydrology and Meteorology, Nepal', url: 'https://www.dhm.gov.np/' },

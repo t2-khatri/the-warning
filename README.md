@@ -70,7 +70,7 @@ Open the folder in VS Code and use the **Live Server** extension, or run `npx se
 ## Things to check before relying on the data
 
 1. **River coordinates.** GloFAS uses a 5 km grid, so it may pick the wrong river. Open these in a browser and check the flows are sensible (both rivers should peak in July to September). If not, shift latitude or longitude by about 0.1 in `js/data.js`.
-   - https://flood-api.open-meteo.com/v1/flood?latitude=27.70&longitude=85.32&daily=river_discharge&past_days=30
+   - https://flood-api.open-meteo.com/v1/flood?latitude=27.675&longitude=85.275&daily=river_discharge&past_days=30 (Bagmati at Chobhar; moved from 27.70, 85.32 on 7 Dec 2026, which was a small stream)
    - https://flood-api.open-meteo.com/v1/flood?latitude=27.92&longitude=85.15&daily=river_discharge&past_days=30
 2. **Record floods.** Research what happened on the record date each river shows. Is it a real event you can reference?
 

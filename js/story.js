@@ -89,7 +89,7 @@
   // again, shakes the symbol and flashes "WARNING". All of it is skipped for reduced motion.
   function startWarningMotion() {
     if (reduced) return;
-    gsap.fromTo('.symbol-pulse', { scale: 1, opacity: 0.8 },
+    const pulse = gsap.fromTo('.symbol-pulse', { scale: 1, opacity: 0.8 },
       { scale: 1.7, opacity: 0, duration: 1.4, ease: 'power1.out', repeat: -1 });
 
     const phone = $('.hero-phone');
@@ -106,7 +106,7 @@
       .add(buzzOnce(), '+=0.18');
     ScrollTrigger.create({
       trigger: '.hero', start: 'top bottom', end: 'bottom top',
-      onToggle: self => (self.isActive ? buzz.play() : buzz.pause())
+      onToggle: self => { self.isActive ? buzz.play() : buzz.pause(); self.isActive ? pulse.play() : pulse.pause(); } // both loops stop once the hero is off screen
     });
 
     const moveX = gsap.quickTo('#hero-symbol', 'x', { duration: 0.5, ease: 'power3' });
@@ -462,11 +462,13 @@
   prof.setAttribute('viewBox', '0 0 1600 900');
   prof.setAttribute('preserveAspectRatio', 'xMidYMid slice');
 
-  // Scene palette (30 Nov 2026): red #FF0000, green #00FF00, blue #0000FF, yellow #FFFF00, magenta #F304FF.
-  // Land and sky stay pale so the five strong colours read clearly; labels stay navy for contrast.
-  const C = { navy: '#000000', muted: '#4D4D4D', blue: '#0000FF', line: '#D9D9D9', sky: '#FFFFFF',
-    land: '#F4F1EA', land2: '#E8E3D8', green: '#00FF00', green2: '#00FF00', lake: '#0000FF', roof: '#FF0000', wall: '#FFFF00',
-    red: '#FF0000', yellow: '#FFFF00', magenta: '#F304FF' };
+  // Scene look (7 Dec 2026): natural colours, so the valley reads as a real Himalayan place.
+  // Far snow peaks fade into haze, the hillside has forest and rice terraces, the glacier has
+  // crevasses and the lake is glacial turquoise. Floodwater is muddy brown, as real floods are.
+  // The site's palette stays for meaning: blue water, red badge edge, prayer-flag colours.
+  const C = { navy: '#0B2540', muted: '#45607A', line: '#C5DCE8', blue: '#2C7DB8', snow: '#F7FBFF',
+    pine: '#2F5A33', pine2: '#41703B', wall: '#F1E8D6', roof: '#B5462F', tin: '#5B7FA6',
+    mud: '#7A5A3A', red: '#FF0000' };
   const STOPS = [ // camera focus (fx, fy) and zoom for each card
     { fx: 255, fy: 120, s: 2.3 },
     { fx: 335, fy: 205, s: 2.0 },
@@ -476,47 +478,143 @@
   ];
   const lab = (i, x, y, text, s, anchor = 'start') =>
     `<text class="j-lab" data-stop="${i}" x="${x}" y="${y}" text-anchor="${anchor}" font-size="${(30 / s).toFixed(1)}" stroke-width="${(6 / s).toFixed(1)}">${text}</text>`;
-  const house = (x, y) => `<g class="j-house"><rect x="${x}" y="${y - 16}" width="20" height="16" fill="${C.wall}" stroke="${C.muted}" stroke-width="1"/><path d="M${x - 2},${y - 16} L${x + 10},${y - 27} L${x + 22},${y - 16} Z" fill="${C.roof}"/></g>`;
-  const tree = (x, y, h = 22) => `<path d="M${x},${y} l${h * 0.4},0 l-${h * 0.4},-${h} l-${h * 0.4},${h} Z" fill="${C.green2}"/>`;
-  const rain = Array.from({ length: 34 }, (_, i) => {
-    const x = 660 + i * 11 + (i % 4) * 3, y = 380 + (i % 5) * 14;
-    return `<line x1="${x}" y1="${y}" x2="${x - 8}" y2="${y + 34}"/>`;
+
+  // Repeatable "random" numbers, so the drawing is the same on every visit
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  // The hillside's outline, left to right; surf(x) gives its height at any x
+  const SURF = [[-400, 330], [0, 250], [140, 150], [250, 62], [330, 138], [400, 210], [470, 298], [560, 360],
+    [700, 430], [860, 508], [1020, 578], [1180, 648], [1340, 706], [1480, 752], [2000, 800]];
+  const surf = x => {
+    for (let i = 1; i < SURF.length; i++) {
+      const [x0, y0] = SURF[i - 1], [x1, y1] = SURF[i];
+      if (x <= x1) return y0 + (y1 - y0) * (x - x0) / (x1 - x0);
+    }
+    return 800;
+  };
+  const LAND = 'M' + SURF.map(p => p.join(',')).join(' L') + ' L2000,1300 L-400,1300 Z';
+  // A jagged mountain range for the background
+  const ridge = (base, amp, step, s) => {
+    seed = s;
+    let d = `M-500,${base}`;
+    for (let x = -500, k = 0; x <= 2100; x += step, k++) {
+      const y = base - amp * (0.3 + 0.7 * rnd()) * (k % 2 ? 0.5 : 1);
+      d += ` L${x},${y.toFixed(0)}`;
+    }
+    return d + ' L2100,1400 L-500,1400 Z';
+  };
+  const R3 = ridge(330, 230, 70, 11), R2 = ridge(430, 130, 55, 23), R1 = ridge(530, 70, 45, 37);
+
+  // Rice terraces: curved lines that follow the hillside
+  let terraces = '';
+  for (let k = 0; k < 16; k++) {
+    let d = '';
+    for (let x = 470; x <= 2000; x += 40) d += `${x === 470 ? 'M' : 'L'}${x},${(surf(x) + 70 + k * 22 + Math.sin(x / 70 + k) * 3).toFixed(0)} `;
+    terraces += `<path d="${d}"/>`;
+  }
+  // Pine forest, drawn back to front
+  const pine = (x, y, h, c) => `<path d="M${x.toFixed(0)},${(y - h).toFixed(0)} l${(h * 0.34).toFixed(1)},${(h * 0.62).toFixed(1)} l${(-h * 0.12).toFixed(1)},0 l${(h * 0.2).toFixed(1)},${(h * 0.38).toFixed(1)} l${(-h * 0.84).toFixed(1)},0 l${(h * 0.2).toFixed(1)},${(-h * 0.38).toFixed(1)} l${(-h * 0.12).toFixed(1)},0 Z" fill="${c}"/>`;
+  seed = 42;
+  const treeList = [];
+  for (let i = 0; i < 85; i++) {
+    const x = 140 + rnd() * 1450, y = surf(x) + 38 + rnd() * 340, h = 13 + rnd() * 15, c = rnd() < 0.5 ? C.pine : C.pine2;
+    if (x < 540 && y < surf(x) + 120) continue;                 // keep clear of the glacier and lake
+    if (x > 880 && x < 1420 && y < surf(x) + 70) continue;      // keep clear of the village and dam
+    treeList.push([y, pine(x, y, h, c)]);
+  }
+  const trees = treeList.sort((a, b) => a[0] - b[0]).map(t => t[1]).join('');
+  // Loose rock (moraine) around the glacier's snout
+  seed = 5;
+  let moraine = '';
+  for (let i = 0; i < 40; i++) moraine += `<circle cx="${(380 + rnd() * 110).toFixed(0)}" cy="${(262 + rnd() * 50).toFixed(0)}" r="${(1.5 + rnd() * 2.5).toFixed(1)}"/>`;
+  // Nepali village houses: cream walls, red clay or blue tin roofs, some two storeys
+  const house = (x, y, i) => {
+    const tall = i % 3 === 0, h = tall ? 24 : 16, roof = i % 2 ? C.tin : C.roof;
+    return `<g class="j-house"><rect x="${x}" y="${y - h}" width="22" height="${h}" fill="${C.wall}" stroke="#8C7B6B" stroke-width="1"/>`
+      + `<rect x="${x + 4}" y="${y - h + 5}" width="4" height="4" fill="#5A4636"/><rect x="${x + 13}" y="${y - h + 5}" width="4" height="4" fill="#5A4636"/>`
+      + `<path d="M${x - 3},${y - h} L${x + 11},${y - h - 11} L${x + 25},${y - h} Z" fill="${roof}"/></g>`;
+  };
+  const flagColours = ['#0000FF', '#FFFFFF', '#FF0000', '#00FF00', '#FFFF00']; // real prayer-flag order: sky, air, fire, water, earth
+  const flags = Array.from({ length: 10 }, (_, i) => {
+    const x = 906 + i * 10.5, y = 506 + i * 1.6 + Math.sin(i / 3) * 3;
+    return `<path d="M${x.toFixed(1)},${y.toFixed(1)} l7,0 l-3.5,8 Z" fill="${flagColours[i % 5]}" stroke="rgba(0,0,0,0.25)" stroke-width="0.4"/>`;
   }).join('');
+  const rain = Array.from({ length: 46 }, (_, i) => {
+    const x = 640 + i * 9 + (i % 4) * 3, y = 375 + (i % 5) * 14;
+    return `<line x1="${x}" y1="${y}" x2="${x - 9}" y2="${y + 36}"/>`;
+  }).join('');
+  seed = 9;
+  const sparks = Array.from({ length: 9 }, () => `<circle class="j-spark" cx="${(170 + rnd() * 150).toFixed(0)}" cy="${(80 + rnd() * 70).toFixed(0)}" r="1.6" fill="#FFFFFF"/>`).join('');
   const RIVER = 'M425,286 C470,318 520,350 580,372 S700,430 780,470 S940,545 1040,590 S1220,665 1320,705 S1500,770 1700,815';
 
   prof.innerHTML = `
     <defs>
-      <linearGradient id="j-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="${C.sky}"/></linearGradient>
+      <linearGradient id="j-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5E9BD1"/><stop offset="0.55" stop-color="#B9D6EA"/><stop offset="1" stop-color="#F3E7D3"/></linearGradient>
+      <radialGradient id="j-sun"><stop offset="0" stop-color="#FFF8DC"/><stop offset="0.25" stop-color="#FFF1B8" stop-opacity="0.9"/><stop offset="1" stop-color="#FFF1B8" stop-opacity="0"/></radialGradient>
+      <linearGradient id="j-land" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#8E8276"/><stop offset="0.22" stop-color="#7F8A5C"/><stop offset="0.5" stop-color="#5F7F3E"/><stop offset="1" stop-color="#46672F"/></linearGradient>
+      <linearGradient id="j-ice" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.6" stop-color="#D6ECF8"/><stop offset="1" stop-color="#9CC9E3"/></linearGradient>
+      <linearGradient id="j-lakeg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55C6D6"/><stop offset="1" stop-color="#1E7F9C"/></linearGradient>
+      <linearGradient id="j-riverg" gradientUnits="userSpaceOnUse" x1="425" y1="286" x2="1700" y2="815"><stop offset="0" stop-color="#8FD3EE"/><stop offset="1" stop-color="#1E5F8C"/></linearGradient>
+      <clipPath id="j-landclip"><path d="${LAND}"/></clipPath>
+      <clipPath id="j-r3c"><path d="${R3}"/></clipPath>
+      <clipPath id="j-r2c"><path d="${R2}"/></clipPath>
+      <radialGradient id="j-cloudg"><stop offset="0.35" stop-color="#FFFFFF" stop-opacity="0.9"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+      <radialGradient id="j-stormg"><stop offset="0.45" stop-color="#4A555F"/><stop offset="1" stop-color="#4A555F" stop-opacity="0"/></radialGradient>
     </defs>
     <rect x="-2000" y="-2000" width="6000" height="6000" fill="url(#j-sky)"/>
     <g id="j-far">
-      <path d="M-400,430 L-200,360 L0,400 L120,330 L240,380 L380,250 L520,330 L700,270 L880,350 L1060,290 L1240,370 L1420,300 L1600,360 L2000,330 L2000,1300 L-400,1300 Z" fill="${C.line}"/>
-      <path d="M-400,560 L0,470 L200,430 L420,500 L640,420 L900,520 L1150,450 L1400,530 L1600,490 L2000,520 L2000,1300 L-400,1300 Z" fill="#BFBFBF" opacity="0.7"/>
+      <circle cx="1330" cy="150" r="130" fill="url(#j-sun)"/>
+      <g>
+        <path d="${R3}" fill="#A9BED2"/>
+        <rect x="-500" y="-200" width="2600" height="440" fill="${C.snow}" clip-path="url(#j-r3c)" opacity="0.92"/>
+        <path d="${R2}" fill="#8EA6BA"/>
+        <rect x="-500" y="-200" width="2600" height="550" fill="${C.snow}" clip-path="url(#j-r2c)" opacity="0.8"/>
+        <path d="${R1}" fill="#75916F"/>
+      </g>
+      <g class="j-cloud" fill="url(#j-cloudg)"><ellipse cx="200" cy="230" rx="120" ry="22"/><ellipse cx="760" cy="180" rx="160" ry="26"/><ellipse cx="1480" cy="260" rx="140" ry="22"/></g>
+      <g class="j-birds" fill="none" stroke="#33414D" stroke-width="2" stroke-linecap="round"><path d="M200,120 q6,-6 12,0 q6,-6 12,0"/><path d="M232,104 q5,-5 10,0 q5,-5 10,0"/><path d="M180,98 q4,-4 8,0 q4,-4 8,0"/></g>
     </g>
     <g id="j-world">
-      <path d="M-400,1300 L-400,330 L-200,250 L0,250 L140,150 L250,62 L330,138 L400,210 L470,298 L560,360 L700,430 L860,508 L1020,578 L1180,648 L1340,706 L1480,752 L2000,800 L2000,1300 Z" fill="${C.land}"/>
-      <path d="M-400,1300 L-400,520 L0,470 L200,520 L420,560 L700,600 L900,660 L1100,720 L1300,770 L1500,800 L2000,840 L2000,1300 Z" fill="${C.land2}" opacity="0.55"/>
-      <path d="M700,900 C900,820 1100,760 1340,740 S1700,800 2000,820 L2000,1300 L600,1300 Z" fill="${C.green}" opacity="0.35"/>
-      ${[[620, 410], [660, 430], [760, 470], [880, 520], [920, 540], [1110, 615], [1150, 625], [1260, 690], [1450, 760], [1500, 775], [560, 380], [700, 455]].map(([x, y]) => tree(x, y)).join('')}
-      <path d="M140,150 L250,62 L330,138 L305,150 L282,132 L258,160 L232,136 L202,166 L172,150 Z" fill="#FFFFFF" stroke="${C.line}" stroke-width="2"/>
-      <path id="j-old-ice" d="M250,110 C300,200 380,280 470,330 L505,312 C412,250 322,168 268,104 Z" fill="none" stroke="${C.magenta}" stroke-width="2.5" stroke-dasharray="7 6" opacity="0"/>
-      <path id="j-glacier" d="M250,110 C282,170 330,225 395,282 L430,272 C362,212 304,150 268,104 Z" fill="#FFFFFF" stroke="${C.magenta}" stroke-width="2"/>
-      <ellipse id="j-lake" cx="430" cy="290" rx="24" ry="8" fill="${C.lake}" stroke="${C.navy}" stroke-width="2"/>
-      <path id="j-flood" d="${RIVER}" fill="none" stroke="${C.red}" stroke-width="60" stroke-linecap="round" opacity="0"/>
-      <path id="j-river" d="${RIVER}" fill="none" stroke="${C.blue}" stroke-width="7" stroke-linecap="round"/>
-      <path id="j-surge" d="${RIVER}" fill="none" stroke="${C.red}" stroke-width="5" stroke-linecap="round" opacity="0"/>
+      <path d="${LAND}" fill="url(#j-land)"/>
+      <g clip-path="url(#j-landclip)">
+        <g fill="none" stroke="#B7C579" stroke-width="2.5" opacity="0.55">${terraces}</g>
+        <path d="M60,240 L150,175 M100,262 L190,200 M150,170 L215,120 M330,150 L380,205 M300,175 L350,232" stroke="#6E6258" stroke-width="2" opacity="0.5"/>
+        <path d="M700,900 C900,820 1100,760 1340,740 S1700,800 2000,820 L2000,1300 L600,1300 Z" fill="#6E9A3E" opacity="0.45"/>
+      </g>
+      ${trees}
+      <path d="M140,150 L250,62 L330,138 L305,150 L282,132 L258,160 L232,136 L202,166 L172,150 Z" fill="${C.snow}" stroke="#C9DDEA" stroke-width="1.5"/>
+      ${sparks}
+      <g fill="#9A9086">${moraine}</g>
+      <path id="j-old-ice" d="M250,110 C300,200 380,280 470,330 L505,312 C412,250 322,168 268,104 Z" fill="none" stroke="${C.muted}" stroke-width="2.5" stroke-dasharray="7 6" opacity="0"/>
+      <g id="j-glacier">
+        <path d="M250,110 C282,170 330,225 395,282 L430,272 C362,212 304,150 268,104 Z" fill="url(#j-ice)" stroke="#B9D7EA" stroke-width="2"/>
+        <path d="M282,150 l16,6 M296,174 l20,6 M316,198 l22,6 M340,226 l20,7 M362,250 l18,6" stroke="#86B4D2" stroke-width="2" stroke-linecap="round"/>
+      </g>
+      <ellipse id="j-lake" cx="430" cy="290" rx="24" ry="8" fill="url(#j-lakeg)" stroke="#16627A" stroke-width="1.5"/>
+      <path id="j-flood" d="${RIVER}" fill="none" stroke="${C.mud}" stroke-width="60" stroke-linecap="round" opacity="0"/>
+      <path id="j-river" d="${RIVER}" fill="none" stroke="url(#j-riverg)" stroke-width="7" stroke-linecap="round"/>
+      <path id="j-flowhi" class="j-flowhi" d="${RIVER}" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0"/>
+      <path id="j-surge" d="${RIVER}" fill="none" stroke="${C.mud}" stroke-width="10" stroke-linecap="round" opacity="0"/>
       <g id="j-town">
-        ${[[930, 540], [958, 549], [986, 557], [1070, 584], [1098, 593], [1128, 603]].map(([x, y]) => house(x, y)).join('')}
-        <path id="j-bridge" d="M1180,650 Q1218,618 1256,664" fill="none" stroke="${C.navy}" stroke-width="5" stroke-linecap="round"/>
-        <g id="j-dam"><rect x="1330" y="676" width="22" height="40" fill="${C.muted}"/><rect x="1358" y="690" width="30" height="20" fill="${C.wall}" stroke="${C.muted}"/></g>
-        <g id="j-farms" fill="${C.green2}"><rect x="1430" y="790" width="150" height="9" rx="2"/><rect x="1440" y="806" width="150" height="9" rx="2"/><rect x="1450" y="822" width="150" height="9" rx="2"/></g>
+        <g class="j-flags"><path d="M904,522 L904,500 M1012,532 L1012,512" stroke="#6B5A48" stroke-width="2"/><path d="M904,504 Q958,522 1012,514" fill="none" stroke="#6B5A48" stroke-width="0.8"/>${flags}</g>
+        ${[[930, 540], [958, 549], [986, 557], [1070, 584], [1098, 593], [1128, 603]].map(([x, y], i) => house(x, y, i)).join('')}
+        <path d="M1182,650 L1182,622 M1258,662 L1258,632" stroke="#4A4F55" stroke-width="3"/>
+        <path id="j-bridge" d="M1176,651 L1262,663 M1182,623 Q1220,656 1258,633" fill="none" stroke="#3A3F45" stroke-width="2.5" stroke-linecap="round"/>
+        <g id="j-dam">
+          <path d="M1318,690 L1342,690 L1350,724 L1312,724 Z" fill="#B9B4AC" stroke="#7D776F"/>
+          <path d="M1346,700 L1372,712" stroke="#7D776F" stroke-width="3"/>
+          <rect x="1370" y="700" width="30" height="18" fill="#D8D2C6" stroke="#7D776F"/><path d="M1368,700 L1385,692 L1402,700 Z" fill="${C.tin}"/>
+          <path d="M1410,718 L1418,672 L1426,718 M1412,700 L1424,700 M1414,688 L1422,688" fill="none" stroke="#5A5F66" stroke-width="1.5"/>
+        </g>
+        <g id="j-farms"><rect x="1430" y="790" width="150" height="9" rx="2" fill="#9CC45A"/><rect x="1440" y="806" width="150" height="9" rx="2" fill="#C9C35C"/><rect x="1450" y="822" width="150" height="9" rx="2" fill="#8DBA4E"/></g>
       </g>
       <g id="j-storm" opacity="0">
-        <g fill="${C.magenta}"><ellipse cx="760" cy="350" rx="80" ry="34"/><ellipse cx="840" cy="330" rx="70" ry="44"/><ellipse cx="920" cy="352" rx="64" ry="30"/><ellipse cx="1000" cy="345" rx="52" ry="26"/></g>
-        <g class="j-rain" stroke="${C.blue}" stroke-width="3" stroke-linecap="round">${rain}</g>
+        <g fill="url(#j-stormg)"><ellipse cx="760" cy="345" rx="115" ry="50"/><ellipse cx="850" cy="322" rx="105" ry="60"/><ellipse cx="940" cy="348" rx="100" ry="46"/><ellipse cx="1020" cy="340" rx="80" ry="38"/><ellipse cx="880" cy="364" rx="160" ry="30"/></g>
+        <path class="j-bolt" d="M872,370 L858,402 L870,402 L852,442 L884,396 L872,396 L886,370 Z" fill="#FFF6B0"/>
+        <g class="j-rain" stroke="#8FA7BB" stroke-width="2.5" stroke-linecap="round">${rain}</g>
       </g>
       <g id="j-badge" opacity="0">
-        <rect x="300" y="122" width="150" height="58" rx="12" fill="#FFFFFF" stroke="${C.magenta}" stroke-width="2"/>
+        <rect x="300" y="122" width="150" height="58" rx="12" fill="#FFFFFF" stroke="${C.red}" stroke-width="2"/>
         <text x="375" y="153" text-anchor="middle" font-size="22" font-weight="700" fill="${C.navy}"><tspan id="j-count">0</tspan>% faster</text>
         <text x="375" y="170" text-anchor="middle" font-size="11" fill="${C.muted}">${T('ice loss, 2011 to 2020', 'हिउँ घटेको, २०११–२०२०')}</text>
       </g>
@@ -590,7 +688,8 @@
       .to(surge, { opacity: 1, duration: 0.05 }, 2.6)
       .to(river, { strokeDashoffset: 0, duration: 0.6, ease: 'power1.in' }, 2.6)
       .to(surge, { strokeDashoffset: -rLen, duration: 0.75, ease: 'power1.in' }, 2.6)
-      .to(surge, { opacity: 0, duration: 0.05 }, 3.3);
+      .to(surge, { opacity: 0, duration: 0.05 }, 3.3)
+      .to('#j-flowhi', { opacity: 0.55, duration: 0.4 }, 3.0); // the river shimmers once it is drawn
     // 3: the places in the river's path appear
     tl.to('.j-house', { scale: 1, duration: 0.3, stagger: 0.05, ease: 'back.out(2)' }, 3.05)
       .to('#j-bridge', { strokeDashoffset: 0, duration: 0.3 }, 3.25)
@@ -626,7 +725,8 @@
     mark();
     const jST = ScrollTrigger.create({
       trigger: jStage, start: 'top top', end: () => '+=' + Math.round(window.innerHeight * 5),
-      pin: true, scrub: 0.6, anticipatePin: 1, invalidateOnRefresh: true, animation: tl
+      pin: true, scrub: 0.6, anticipatePin: 1, invalidateOnRefresh: true, animation: tl,
+      onToggle: self => jStage.classList.toggle('is-live', self.isActive) // clouds, birds and water move only while pinned
     });
     // Each step name is a button: it scrolls to the point where that card is fully shown
     dotItems.forEach((d, i) => d.addEventListener('click', () => {

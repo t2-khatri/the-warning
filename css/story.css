@@ -8,7 +8,7 @@
      but they now hold the light "warm paper" palette. */
   --night: #fcf2b8;      /* Sky Mist: page background */
   --night-2: #FFFFFF;    /* White: raised cards */
-  --text: #ff0000;       /* Deep Navy: body text and headings */
+  --text: #B00000;       /* dark red text, 6.5:1 on #fcf2b8 (WCAG AA needs 4.5:1); #ff0000 was only 3.5:1 */
   --dim: #4D4D4D;        /* Muted navy: captions, labels, footnotes */
   --line: #D9D9D9;       /* Line: dividers, card borders, gridlines */
   --accent: #0016ff;     /* emphasis uses ink; colour is kept for rivers and risk */
@@ -122,8 +122,7 @@ html.lenis, html.lenis body { height: auto; }
 .hero-warning {
   position: absolute; inset: 0;  /* fills the phone screen */
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  background: rgba(90, 10, 10, 0.6);   /* dark red veil over the messages */
-  backdrop-filter: blur(3px);          /* softens the messages behind */
+  background: rgba(90, 10, 10, 0.72);  /* dark red veil over the messages (no backdrop blur: it was repainted on every shake) */
   z-index: 1;                          /* above the messages, below the Dynamic Island */
 }
 /* Danger symbol: in the middle of the screen */
@@ -859,3 +858,29 @@ strong, b { font-weight: 650; }
   .section-title { max-width: none; }
   .subhead, .setup { max-width: none; }
 }
+
+/* ---------- River scene life (7 Dec 2026): drifting cloud, flowing water, birds, flags, lightning ---------- */
+.j-cloud { animation: j-drift 70s linear infinite alternate; }
+@keyframes j-drift { to { transform: translateX(180px); } }
+.j-flowhi { stroke-dasharray: 6 26; animation: j-flow 1.4s linear infinite; }
+@keyframes j-flow { to { stroke-dashoffset: -32; } }
+.j-birds { animation: j-fly 45s linear infinite; }
+@keyframes j-fly { from { transform: translateX(-300px); } to { transform: translateX(1900px); } }
+.j-flags { transform-box: fill-box; transform-origin: center top; animation: j-sway 3.2s ease-in-out infinite alternate; }
+@keyframes j-sway { to { transform: skewX(-3deg); } }
+.j-spark { animation: j-twinkle 2.6s ease-in-out infinite; }
+.j-spark:nth-child(3n) { animation-delay: -0.9s; }
+.j-spark:nth-child(3n + 1) { animation-delay: -1.7s; }
+@keyframes j-twinkle { 50% { opacity: 0.1; } }
+.j-bolt { opacity: 0; animation: j-flash 4.8s infinite; }
+@keyframes j-flash { 0%, 86%, 100% { opacity: 0; } 87% { opacity: 1; } 88.5% { opacity: 0.2; } 90% { opacity: 0.95; } 92% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .j-cloud, .j-flowhi, .j-birds, .j-flags, .j-spark, .j-bolt { animation: none; }
+}
+
+/* ---------- River scene speed (7 Dec 2026) ----------
+   The looping details pause whenever the scene is not pinned on screen, and the scene's
+   repaints are kept inside its own box. */
+.journey-split:not(.is-live) :is(.j-cloud, .j-flowhi, .j-birds, .j-flags, .j-spark, .j-bolt, .j-rain line) { animation-play-state: paused; }
+.journey.is-pinned .journey-split { contain: layout paint; }
+#profile-svg { shape-rendering: geometricPrecision; text-rendering: optimizeSpeed; }

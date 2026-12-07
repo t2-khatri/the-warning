@@ -7,7 +7,7 @@
 :root {
   --page: #fcf2b8;      /* page background, same as the story's --night */
   --surface: #FFFFFF;   /* cards and chart surface, same as the story's --night-2 */
-  --ink: #ff0000;       /* text and headings, same as the story's --text */
+  --ink: #B00000;       /* text and headings, same as the story --text; 6.5:1 on the page colour */
   --mark: #000000;      /* chart dots, selected bars and chart labels stay black so they never read as danger red */
   --muted: #4D4D4D;     /* Muted navy: secondary text, axis labels */
   --line: #D9D9D9;      /* Line: card borders */
