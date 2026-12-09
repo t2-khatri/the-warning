@@ -5,32 +5,32 @@
 const RIVERS = {
   nepal: {
     key: 'nepal',
-    river: 'Bagmati River',
-    place: 'Chobhar, south of Kathmandu, Nepal',
+    river: TR('Bagmati River', 'बागमती नदी'),
+    place: TR('Chobhar, south of Kathmandu, Nepal', 'चोभार, काठमाडौँको दक्षिण, नेपाल'),
     // GloFAS works on a 5 km grid. 27.70, 85.32 landed on a small stream (typical day about 1 m³/s,
     // no real peak in Sept 2024). This cell is the Bagmati at Chobhar and Khokana, where the
     // Kathmandu Valley drains out: typical day about 6 m³/s and a peak of about 705 m³/s on
     // 28 Sep 2024 (checked in the Open-Meteo flood API, 7 Dec 2026, data 2015 to 2024).
     lat: 27.675, lon: 85.275,
     landscape: 'lowland', // a city on the floor of the Kathmandu Valley
-    season: 'Floods here mostly come in the June to September monsoon, when heavy rain falls on steep mountain slopes.',
-    official: { name: 'Department of Hydrology and Meteorology, Nepal', url: 'https://www.dhm.gov.np/' },
+    season: TR('Floods here mostly come in the June to September monsoon, when heavy rain falls on steep mountain slopes.', 'यहाँ बाढी प्रायः जुनदेखि सेप्टेम्बरसम्मको मनसुनमा आउँछ, जब भिराला पहाडमा भारी वर्षा हुन्छ।'),
+    official: { name: TR('Department of Hydrology and Meteorology, Nepal', 'जल तथा मौसम विज्ञान विभाग, नेपाल'), url: 'https://www.dhm.gov.np/' },
     // DHM river gauge in central Kathmandu, read through Nepal's BIPAD portal (checked 16 Nov 2026)
-    dhm: { station: 97, name: 'Bagmati River at Gaurighat' },
+    dhm: { station: 97, name: TR('Bagmati River at Gaurighat', 'गौरीघाटमा बागमती नदी'), place: TR('Gaurighat', 'गौरीघाट') },
     samplePeakMonth: 7.5
   },
   trishuli: {
     key: 'trishuli',
-    river: 'Trishuli River',
-    place: 'Trishuli Bazar, Nuwakot, Nepal',
+    river: TR('Trishuli River', 'त्रिशूली नदी'),
+    place: TR('Trishuli Bazar, Nuwakot, Nepal', 'त्रिशूली बजार, नुवाकोट, नेपाल'),
     // Checked on 16 Nov 2026: this GloFAS cell (27.925, 85.125) is on the main river,
     // with a median daily flow of about 57 m³/s and monsoon peaks near 900 m³/s (2015–2025).
     lat: 27.92, lon: 85.15,
     landscape: 'mountain',
-    season: 'Floods here come in the June to September monsoon, when rain adds to snow and glacier melt. Bursting glacial lakes and collapsing ice upstream can also send sudden floods with no rain at all, which this model cannot forecast.',
-    official: { name: 'Department of Hydrology and Meteorology, Nepal', url: 'https://www.dhm.gov.np/' },
+    season: TR('Floods here come in the June to September monsoon, when rain adds to snow and glacier melt. Bursting glacial lakes and collapsing ice upstream can also send sudden floods with no rain at all, which this model cannot forecast.', 'यहाँ बाढी जुनदेखि सेप्टेम्बरसम्मको मनसुनमा आउँछ, जब हिउँ र हिमनदी पग्लिएको पानीमा वर्षा थपिन्छ। माथिल्लो भागमा हिमताल फुट्दा वा हिउँ खस्दा वर्षा नभई पनि अचानक बाढी आउन सक्छ, जसको पूर्वानुमान यो मोडलले गर्न सक्दैन।'),
+    official: { name: TR('Department of Hydrology and Meteorology, Nepal', 'जल तथा मौसम विज्ञान विभाग, नेपाल'), url: 'https://www.dhm.gov.np/' },
     // DHM river gauge on the Trishuli below Nuwakot, read through BIPAD (checked 16 Nov 2026)
-    dhm: { station: 67, name: 'Trishuli River at Kali Khola' },
+    dhm: { station: 67, name: TR('Trishuli River at Kali Khola', 'काली खोलामा त्रिशूली नदी'), place: TR('Kali Khola', 'काली खोला') },
     samplePeakMonth: 7.3
   }
 };
@@ -72,10 +72,37 @@ async function loadRiver(key) {
     ]);
     return analyse(r, hist.daily, recent.daily, weather.daily, 'live');
   } catch (err) {
-    console.warn(`Live data for ${r.river} unavailable, using sample data.`, err);
+    const saved = fromSaved(key, r, err.message);
+    if (saved) {
+      console.warn(`Live data for ${r.river} unavailable, using the copy saved on ${saved.savedOn}.`, err);
+      return saved;
+    }
+    console.warn(`Live data for ${r.river} unavailable and no saved copy, using sample data.`, err);
     const s = makeSample(r, histEnd);
     return analyse(r, s.hist, s.recent, s.weather, 'sample', err.message);
   }
+}
+
+/* Builds the same dataset shape as analyse() from data/saved-rivers.js, a real download
+   kept in the repo. Returns null if that file is missing. */
+function fromSaved(key, r, error) {
+  const s = typeof window !== 'undefined' && window.SAVED_RIVERS && window.SAVED_RIVERS[key];
+  if (!s) return null;
+  const today = s.savedOn;
+  return {
+    river: r,
+    stats: { ...s.stats, sorted: s.quant },
+    days: s.days.map(([date, flow, rain, wind]) => ({ date, flow, rain, wind, forecast: date > today })),
+    replay: s.replay.map(([date, flow]) => ({ date, flow, rain: null, wind: null, forecast: false })),
+    today,
+    savedOn: s.savedOn,
+    source: 'saved',
+    error,
+    context: {
+      ...s.context,
+      bins: s.context.bins.map(b => ({ ...b, count: Math.round(b.share * s.n) }))
+    }
+  };
 }
 
 function analyse(r, histDaily, recentDaily, weatherDaily, source, error = null) {

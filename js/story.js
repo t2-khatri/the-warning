@@ -55,6 +55,7 @@
 
   // Single items
   $$('.chapter .display:not(.hero-title), .subhead, .prose p, p.prose, .map-text, .number-text, .number-caption, .melting-text, .collage-text p, .closing-statement, .setup, .caption.center, .conclusion, .group-title, .gap-title, .findings-title, .honest')
+    .filter(el => !el.closest('.reveal-name')) // the Warning section runs its own timeline
     .forEach(el => reveal(el));
   // Groups, staggered
   $$('.cards').forEach(g => reveal(g.children, { trigger: g }));
@@ -214,23 +215,158 @@
     });
   });
 
-  /* ---------- 4. Parallax collage ---------- */
-  if (!reduced) {
-    $$('.frag').forEach(frag => {
-      const speed = +frag.dataset.speed, rot = +frag.dataset.rot;
-      gsap.fromTo(frag,
-        { y: speed * 140, rotation: -rot },
-        { y: -speed * 140, rotation: rot, ease: 'none',
-          scrollTrigger: { trigger: '.collage', start: 'top bottom', end: 'bottom top', scrub: true } });
-    });
-  } else {
-    reveal('.frag', { trigger: '.collage' });
-  }
+  /* ---------- 4. "Every flood is data first": signals burst from one point ---------- */
+  // The cards fly out of a single point in the middle and bounce into place. While the
+  // section is pinned, scrolling lights each card in turn with a line back to the middle,
+  // then pulls every card back through that point and the headline comes out of it.
+  // Scrolling back up plays it in reverse. Reduced motion keeps the still layout.
+  (() => {
+    const sec = $('.collage');
+    if (!sec) return;
+    const box = sec.querySelector('.fragments');
+    const frags = Array.from(box.querySelectorAll('.frag'));
+    if (reduced) { reveal('.frag', { trigger: '.collage' }); return; }
 
-  /* ---------- 5. Name reveal: mask wipe with outlined echo ---------- */
-  gsap.timeline({ scrollTrigger: { trigger: '.reveal-name', start: 'top 70%', once: true } })
-    .fromTo('.name-fill', { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: reduced ? 0.01 : 1.2, ease: 'power3.inOut' })
-    .from('.name-outline', { opacity: 0, x: reduced ? 0 : -40, duration: 1, ease: 'power2.out' }, '-=0.8');
+    sec.classList.add('is-burst');
+    // Each card gets an outer wrapper for the burst and keeps its own transform for the scroll pull
+    const wraps = frags.map(f => {
+      const w = document.createElement('div');
+      w.className = 'frag-pos';
+      w.style.cssText = f.getAttribute('style') || '';
+      f.removeAttribute('style');
+      f.parentNode.insertBefore(w, f);
+      const bob = document.createElement('div'); // the bounce when its line connects
+      bob.className = 'frag-bob';
+      w.appendChild(bob);
+      bob.appendChild(f);
+      return w;
+    });
+    const core = document.createElement('div');
+    core.className = 'burst-core';
+    core.innerHTML = '<span></span><span></span><span></span>';
+    box.appendChild(core);
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'burst-lines');
+    // Per card: a line that draws out from the middle, a marching dashed line on top of it,
+    // and a dot that runs along the line to the card
+    const mk = (tag, cls) => { const e = document.createElementNS(NS, tag); e.setAttribute('class', cls); svg.appendChild(e); return e; };
+    const lines = frags.map(() => mk('line', 'bl-base'));
+    const flows = frags.map(() => mk('line', 'bl-flow'));
+    const dots = frags.map(() => { const c = mk('circle', 'bl-dot'); c.setAttribute('r', 6); return c; });
+    const bobs = wraps.map(w => w.firstElementChild);
+    box.prepend(svg);
+
+    // Offset from each card's centre to the middle point, measured without transforms
+    let off = [];
+    const measure = () => {
+      const cx = box.clientWidth / 2, cy = box.clientHeight / 2;
+      // On phones there is no room for the scattered layout, so the visible cards sit in a ring
+      const shown = wraps.filter(w => getComputedStyle(w).display !== 'none');
+      if (box.clientWidth < 700) {
+        shown.forEach((w, i) => {
+          const a = -Math.PI / 2 + (i / shown.length) * Math.PI * 2;
+          const x = cx + Math.cos(a) * box.clientWidth * 0.3, y = cy + Math.sin(a) * box.clientHeight * 0.36;
+          w.style.left = `${Math.max(6, Math.min(box.clientWidth - w.offsetWidth - 6, x - w.offsetWidth / 2))}px`;
+          w.style.top = `${y - w.offsetHeight / 2}px`;
+        });
+      } else {
+        wraps.forEach(w => { w.style.left = ''; w.style.top = ''; });
+      }
+      svg.setAttribute('viewBox', `0 0 ${box.clientWidth} ${box.clientHeight}`);
+      off = wraps.map((w, i) => {
+        const x = w.offsetLeft + w.offsetWidth / 2, y = w.offsetTop + w.offsetHeight / 2;
+        const l = lines[i], len = Math.hypot(x - cx, y - cy);
+        l.setAttribute('x1', cx); l.setAttribute('y1', cy); l.setAttribute('x2', x); l.setAttribute('y2', y);
+        l.style.strokeDasharray = len; l.dataset.len = len;
+        l.style.display = shown.includes(w) ? '' : 'none';
+        const fl = flows[i];
+        fl.setAttribute('x1', cx); fl.setAttribute('y1', cy); fl.setAttribute('x2', x); fl.setAttribute('y2', y);
+        fl.style.display = l.style.display; dots[i].style.display = l.style.display;
+        dots[i].dataset.x0 = cx; dots[i].dataset.y0 = cy; dots[i].dataset.x1 = x; dots[i].dataset.y1 = y;
+        return { x: cx - x, y: cy - y, len };
+      });
+    };
+    measure();
+    ScrollTrigger.addEventListener('refreshInit', measure);
+
+    // 1. Burst: out of the middle point with a bounce, when the section comes into view
+    gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top 65%', toggleActions: 'play none none reverse' } })
+      .fromTo(core, { scale: 0 }, { scale: 1, duration: 0.5, ease: 'back.out(3)' })
+      .fromTo(wraps,
+        { x: i => off[i].x, y: i => off[i].y, scale: 0.2, opacity: 0 },
+        { x: 0, y: 0, scale: 1, opacity: 1, duration: 1.3, ease: 'elastic.out(1, 0.5)', stagger: { each: 0.05, from: 'random' } }, 0.15)
+      .fromTo('.collage .contours', { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 0.45, duration: 1.4, ease: 'power3.out' }, 0);
+
+    // 2. Pinned scroll: light each card, then pull them all back through the middle
+    const n = frags.length;
+    const tl = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: { trigger: sec, start: 'top top', end: () => `+=${window.innerHeight * 2.2}`, pin: true, scrub: 0.6, invalidateOnRefresh: true }
+    });
+    const bounce = i => gsap.fromTo(bobs[i], { scale: 1, y: 0 }, {
+      keyframes: [
+        { scale: 1.22, y: -16, duration: 0.16, ease: 'power2.out' },
+        { scale: 0.92, y: 4, duration: 0.14, ease: 'power2.in' },
+        { scale: 1.06, y: -5, duration: 0.14, ease: 'power2.out' },
+        { scale: 1, y: 0, duration: 0.2, ease: 'power1.inOut' }
+      ], overwrite: true
+    });
+    frags.forEach((f, i) => {
+      const at = i * 0.6, hit = at + 0.4, d = dots[i];
+      tl.fromTo(lines[i], { strokeDashoffset: () => +lines[i].dataset.len, opacity: 1 }, { strokeDashoffset: 0, duration: 0.4 }, at)
+        .fromTo(d, { attr: { cx: () => +d.dataset.x0, cy: () => +d.dataset.y0 }, opacity: 1 },
+                   { attr: { cx: () => +d.dataset.x1, cy: () => +d.dataset.y1 }, duration: 0.4 }, at)
+        .call(() => bounce(i), null, hit)
+        .to(f, { rotation: 0, borderColor: '#B00000', boxShadow: '0 0 0 3px #B00000, 0 24px 50px rgba(176,0,0,0.28)', zIndex: 3, duration: 0.12 }, hit)
+        .to(flows[i], { opacity: 1, duration: 0.12 }, hit)
+        .to(d, { attr: { r: 14 }, opacity: 0, duration: 0.25 }, hit)
+        .to(f, { borderColor: '#D9D9D9', boxShadow: '0 18px 40px rgba(0,0,0,0.12)', zIndex: 1, duration: 0.25 }, hit + 0.45)
+        .to(lines[i], { opacity: 0.3, duration: 0.25 }, hit + 0.45)
+        .to(flows[i], { opacity: 0.55, duration: 0.25 }, hit + 0.45);
+    });
+    const pull = n * 0.6 + 0.6;
+    tl.to(frags, {
+        x: i => off[i].x, y: i => off[i].y, scale: 0.05, rotation: i => (i % 2 ? 90 : -90), opacity: 0,
+        duration: 1.4, ease: 'power3.in', stagger: { each: 0.06, from: 'edges' }
+      }, pull)
+      .to([...lines, ...flows], { opacity: 0, duration: 0.8 }, pull + 0.4)
+      .to('.collage .contours', { scale: 0.35, opacity: 0.2, duration: 2 }, pull)
+      .to(core, { scale: 2.4, duration: 0.5, ease: 'power2.in' }, pull + 1.4)
+      .to(core, { scale: 0, duration: 0.4, ease: 'power2.out' }, pull + 1.9)
+      .fromTo('.collage-text', { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.8, ease: 'back.out(1.6)' }, pull + 1.85);
+  })();
+
+  /* ---------- 5. Name reveal: letters bounce in, the warning flashes, then water rises inside the word ---------- */
+  (() => {
+    const sec = $('.reveal-name');
+    const fill = $('.name-fill'), outline = $('.name-outline');
+    if (!sec || !fill) return;
+    const word = fill.textContent;
+    // Split into letters (graphemes, so Nepali vowel signs stay with their letter)
+    const seg = typeof Intl !== 'undefined' && Intl.Segmenter ? [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(word)].map(x => x.segment) : [...word];
+    fill.innerHTML = seg.map(ch => `<span class="nl">${ch}</span>`).join('') + `<span class="name-water" aria-hidden="true">${word}</span>`;
+    const letters = $$('.name-fill > .nl');
+    const water = $('.name-water');
+    if (reduced) { water.style.setProperty('--level', 0.35); return; }
+
+    gsap.set(water, { '--level': 0 });
+    gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top 70%', toggleActions: 'play none none reverse' } })
+      .from('.reveal-name .setup', { y: 30, opacity: 0, duration: 0.7, ease: 'power3.out' })
+      .from(letters, { yPercent: 120, rotation: i => (i % 2 ? 12 : -12), opacity: 0, duration: 0.9, ease: 'back.out(2.2)', stagger: 0.07 }, 0.2)
+      .from(outline, { x: -60, opacity: 0, duration: 0.9, ease: 'power3.out' }, 0.5)
+      // the warning light: the yellow outline flashes three times and the word shudders
+      .to(outline, { opacity: 0.15, duration: 0.12, repeat: 5, yoyo: true, ease: 'none' }, 1.2)
+      .to(fill, { keyframes: { x: [0, -10, 9, -6, 4, 0] }, duration: 0.5, ease: 'none' }, 1.25)
+      .from('.reveal-name .subhead', { y: 30, opacity: 0, duration: 0.7, ease: 'power3.out' }, 1.3)
+      .from('.reveal-name .prose p', { y: 24, opacity: 0, duration: 0.6, stagger: 0.15, ease: 'power2.out' }, 1.5)
+      .add(() => sec.classList.add('marked'), 1.9);
+
+    // As you keep scrolling, flood water rises inside the letters and the outline drifts apart
+    gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top 45%', end: 'top -5%', scrub: 0.8 } })
+      .to(water, { '--level': 0.62, ease: 'none' }, 0)
+      .fromTo(outline, { x: 0, y: 0 }, { x: 24, y: 18, ease: 'none' }, 0);
+  })();
 
   /* ---------- 6. Map: two Nepali rivers, drawn as you scroll ---------- */
   // Simple equirectangular projection for central Nepal: longitudes 83.95..86.05, latitudes 28.4..27.0.
@@ -320,6 +456,7 @@
   // kind: 'life' for people killed, missing or moved; 'property' for homes, money and infrastructure
   const PLACES = {
     collapse: {
+      dash: 'event=2026',
       title: T('Glacier collapse above the Trishuli', 'त्रिशूलीमाथि हिमनदी खस्यो'), when: T('26 August 2026', '२६ अगस्ट २०२६'), x: gx, y: gy,
       stats: [['life', '1,455+', T('people killed', 'जनाको मृत्यु')], ['life', '5,285', T('still missing', 'अझै बेपत्ता')],
               ['property', '8,317', T('houses destroyed', 'घर पूर्ण क्षति')], ['property', 'Rs 400 bn+', T('damage', 'क्षति')]],
@@ -329,6 +466,7 @@
       sources: [SRC.ap2026, SRC.kpAlert, SRC.wiki2026]
     },
     rasuwa: {
+      dash: 'event=2025',
       title: T('Rasuwa', 'रसुवा'), when: T('8 July 2025 and 26 August 2026', '८ जुलाई २०२५ र २६ अगस्ट २०२६'), x: rx, y: ry,
       stats: [['life', '9', T('killed, July 2025', 'मृत्यु, जुलाई २०२५')], ['life', '19', T('missing, July 2025', 'बेपत्ता, जुलाई २०२५')],
               ['property', '4', T('hydropower plants badly damaged, 2025', 'जलविद्युत् आयोजनामा ठूलो क्षति, २०२५')], ['life', '576+', T('workers missing at Upper Trishuli-1, 2026', 'माथिल्लो त्रिशूली-१ मा बेपत्ता कामदार, २०२६')]],
@@ -338,6 +476,7 @@
       sources: [SRC.kpRasuwa, SRC.kpGlof, SRC.wiki2026]
     },
     nuwakot: {
+      dash: 'event=2026',
       title: T('Nuwakot', 'नुवाकोट'), when: T('26 August 2026', '२६ अगस्ट २०२६'), x: tx, y: ty,
       stats: [['life', '900', T('children evacuated from one school', 'एउटै विद्यालयबाट निकालिएका बालबालिका')], ['life', '10 min', T('before the water arrived', 'पानी आइपुग्नुअघि')],
               ['life', '3,761', T('people displaced in Rasuwa, Nuwakot and Dhading', 'रसुवा, नुवाकोट र धादिङमा विस्थापित')]],
@@ -354,6 +493,7 @@
       sources: [SRC.wiki2026]
     },
     kathmandu: {
+      dash: 'event=2024',
       title: T('Kathmandu and the Bagmati', 'काठमाडौं र बागमती'), when: T('27 to 29 September 2024', '२७ देखि २९ सेप्टेम्बर २०२४'), x: kx, y: ky,
       stats: [['life', '224', T('killed across Nepal', 'देशभर मृत्यु')], ['life', '56', T('killed in the Kathmandu Valley', 'काठमाडौं उपत्यकामा मृत्यु')],
               ['property', '5,996', T('houses destroyed, 13,049 damaged', 'घर पूर्ण क्षति, १३,०४९ आंशिक')], ['property', 'Rs 46.68 bn', T('economic loss', 'आर्थिक क्षति')]],
@@ -363,6 +503,7 @@
       sources: [SRC.adrc, SRC.reuters, SRC.kpLoss, SRC.cnn]
     },
     tri: {
+      dash: 'river=trishuli',
       title: T('Trishuli River', 'त्रिशूली नदी'), when: T('Fed by glaciers, snow and rain', 'हिमनदी, हिउँ र वर्षाले भरिने'), x: proj(27.98, 84.55)[0], y: proj(27.98, 84.55)[1],
       stats: [],
       notes: ['It starts in Tibet and enters Nepal at Rasuwagadhi. Two floods from the ice came down it in just over a year: July 2025 and August 2026.',
@@ -370,6 +511,7 @@
       sources: [SRC.dhm, SRC.bipad]
     },
     bag: {
+      dash: 'river=nepal',
       title: T('Bagmati River', 'बागमती नदी'), when: T('Fed by monsoon rain', 'मनसुनी वर्षाले भरिने'), x: bx, y: by,
       stats: [],
       notes: ['It starts in the hills just above Kathmandu, so heavy rain reaches the city within hours.',
@@ -427,6 +569,7 @@
       ${things.length ? `<p class="pop-group">${T('Property', 'भौतिक क्षति')}</p><ul class="pop-stats">${tiles(things)}</ul>` : ''}
       <ul class="pop-notes">${p.notes.map(n => `<li>${n}</li>`).join('')}</ul>
       ${p.asOf ? `<p class="pop-asof">${p.asOf}</p>` : ''}
+      ${p.dash ? `<p class="pop-dash"><a href="${T('explore.html', 'explore-ne.html')}?${p.dash}">${p.dash.startsWith('event') ? T('Compare this flood on the dashboard', 'ड्यासबोर्डमा यो बाढी तुलना गर्नुहोस्') : T('See this river on the dashboard', 'ड्यासबोर्डमा यो नदी हेर्नुहोस्')} &rarr;</a></p>` : ''}
       <p class="pop-group">${T('Sources', 'स्रोत')}</p>
       <ul class="pop-sources">${p.sources.map(([name, url]) => `<li><a href="${url}" target="_blank" rel="noopener">${name}</a></li>`).join('')}</ul>`;
     // Place the panel beside the point; on phones CSS turns it into a sheet at the bottom
@@ -807,6 +950,15 @@
     thresholdLabel: $('#c-threshold-label'), alert: $('#c-alert')
   };
 
+  // Step counter and progress bar under the laptop
+  const sentList = $('#sentences');
+  const counter = document.createElement('div');
+  counter.className = 'step-count';
+  counter.setAttribute('aria-hidden', 'true');
+  counter.innerHTML = `<span class="sc-num">01</span><span class="sc-bar">${sentences.map(() => '<i></i>').join('')}</span><span class="sc-of">/ ${String(sentences.length).padStart(2, '0')}</span>`;
+  sentList.parentNode.insertBefore(counter, sentList);
+  const ticks = [...counter.querySelectorAll('.sc-bar i')];
+
   function setStory(p) {
     const n = sentences.length;
     const step = Math.min(n - 1, Math.floor(p * n));
@@ -820,6 +972,8 @@
     line.style.strokeDashoffset = step < 2 ? len : step === 2 ? len * (1 - local) : 0;
     parts.threshold.style.opacity = parts.thresholdLabel.style.opacity = step < 3 ? 0 : 1;
     parts.alert.style.opacity = step < 4 ? 0 : 1;
+    counter.querySelector('.sc-num').textContent = String(step + 1).padStart(2, '0');
+    ticks.forEach((t, i) => t.style.setProperty('--fill', i < step ? 1 : i === step ? local : 0));
   }
   setStory(0);
   ScrollTrigger.create({

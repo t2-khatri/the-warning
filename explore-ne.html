@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="ne">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>चेतावनी: नेपालको बाढी जोखिम ड्यासबोर्ड</title>
+  <meta name="description" content="चेतावनी परियोजनाको बाढी जोखिम ड्यासबोर्ड: आधिकारिक चेतावनी र खतरा तहसँग नदीको तह, वर्षा, पूर्वानुमान, ३० वर्षको इतिहास र हरेक बाढी वर्षको 3D चार्ट, बागमती र त्रिशूलीलाई अध्ययनका नदीका रूपमा लिएर।">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/nav.css">
+</head>
+<body>
+  <a class="skip" href="#data">चार्ट छोडेर डेटा तालिकामा जानुहोस्</a>
+
+  <!-- Shared header (styles in nav.css, phone menu in nav.js) -->
+  <header class="site-header">
+    <a class="logo" href="index-ne.html">THE WARNING<span></span></a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span>मेनु</button>
+    <nav class="site-nav" id="site-nav" aria-label="मुख्य">
+      <ul>
+        <li><a class="nav-prompt" href="index-ne.html">कथा</a></li>
+        <li><a href="explore-ne.html" aria-current="page">ड्यासबोर्ड</a></li>
+        <li><a class="nav-lang" href="explore.html" lang="en" hreflang="en">English</a></li>
+      </ul>
+    </nav>
+  </header>
+  <aside class="notice" aria-label="सूचना">
+    <p>
+      <strong>शैक्षिक प्रदर्शन।</strong> यसले मोडलबाट निकालिएको डेटा प्रयोग गर्छ, यो चेतावनी सेवा होइन।
+      वास्तविक चेतावनीका लागि <a href="https://www.dhm.gov.np/">जल तथा मौसम विज्ञान विभाग</a> वा
+      <a href="https://bipadportal.gov.np/">विपद् पोर्टल (BIPAD)</a> हेर्नुहोस्।
+    </p>
+  </aside>
+
+  <main class="dash" id="main">
+
+    <!-- ===== Title and the one row of filters that scopes everything below ===== -->
+    <div class="dash-head">
+      <div class="dash-title">
+        <p class="back"><a href="index-ne.html">&#8592; कथामा फर्कनुहोस्</a></p>
+        <h1>बाढी जोखिम ड्यासबोर्ड</h1>
+        <p class="lede">अध्ययनका दुई नदी अहिले खतराको कति नजिक छन्: काठमाडौँको दक्षिणमा चोभारको वर्षाले भरिने बागमती र नुवाकोटको हिमनदीले भरिने त्रिशूली, आधिकारिक चेतावनी तह र आफ्नै ३० वर्षको इतिहाससँग नापिएको।</p>
+      </div>
+      <aside class="guide" id="guide" aria-labelledby="guide-title" hidden>
+        <h2 id="guide-title" class="guide-title">पहिलो पटक? तीन चरण</h2>
+        <ol>
+          <li>दायाँको स्विचबाट <b>नदी छान्नुहोस्</b>: बागमतीमा वर्षाले बाढी आउँछ, त्रिशूलीमा हिउँले।</li>
+          <li>बहाव चार्टमा थिचेर वा तलको स्लाइडर तानेर <b>दिन छान्नुहोस्</b>। पूरै पेज त्यसैअनुसार बदलिन्छ।</li>
+          <li>३० वर्षको इतिहास, हरेक बाढी वर्षको 3D चार्ट र तीन बाढीले पुर्‍याएको क्षति हेर्न <b>तल जानुहोस्</b>।</li>
+        </ol>
+        <button type="button" class="btn small" id="guide-close">बुझेँ</button>
+      </aside>
+      <div class="filters" role="group" aria-label="ड्यासबोर्ड फिल्टर">
+        <div class="filter">
+          <span class="filter-label" id="river-label">नदी</span>
+          <div class="switch" role="group" aria-labelledby="river-label">
+            <button type="button" data-river="nepal" aria-pressed="true"><span class="swatch bag" aria-hidden="true"></span>बागमती</button>
+            <button type="button" data-river="trishuli" aria-pressed="false"><span class="swatch tri" aria-hidden="true"></span>त्रिशूली</button>
+          </div>
+        </div>
+        <div class="filter">
+          <span class="filter-label" id="view-label">समय</span>
+          <div class="switch" role="group" aria-labelledby="view-label">
+            <button type="button" data-mode="live" aria-pressed="true">पछिल्ला ३० दिन + पूर्वानुमान</button>
+            <button type="button" data-mode="replay" aria-pressed="false" id="replay">रेकर्ड बाढी</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Key figures for the selected day ===== -->
+    <section class="kpis" aria-label="छानिएको दिनका मुख्य अङ्क">
+      <article class="kpi">
+        <p class="kpi-label" id="kpi-flow-label">नदीको बहाव</p>
+        <p class="kpi-value" id="kpi-flow">–</p>
+        <p class="kpi-delta" id="kpi-flow-delta"></p>
+      </article>
+      <article class="kpi">
+        <p class="kpi-label"><span id="kpi-since">1995</span> यताका सबै दिनसँग तुलना</p>
+        <p class="kpi-value" id="kpi-rank">–</p>
+        <div class="meter" aria-hidden="true">
+          <span class="meter-fill" id="kpi-meter"></span>
+          <span class="meter-tick" style="--at:95%"></span>
+          <span class="meter-tick" style="--at:99%"></span>
+        </div>
+        <p class="kpi-delta" id="kpi-rank-note"></p>
+      </article>
+      <article class="kpi">
+        <p class="kpi-label" id="kpi-peak-label">पूर्वानुमानको शिखर, अर्को १६ दिन</p>
+        <p class="kpi-value" id="kpi-peak">–</p>
+        <p class="kpi-delta" id="kpi-peak-note"></p>
+      </article>
+      <article class="kpi">
+        <p class="kpi-label">वर्षा, पछिल्ला ७ दिन</p>
+        <p class="kpi-value" id="kpi-rain">–</p>
+        <p class="kpi-delta" id="kpi-rain-note"></p>
+      </article>
+      <article class="kpi">
+        <p class="kpi-label"><span id="kpi-since-2">1995</span> यताको सबैभन्दा उच्च बहाव</p>
+        <p class="kpi-value" id="record">–</p>
+        <p class="kpi-delta" id="kpi-record-note"></p>
+      </article>
+    </section>
+
+    <!-- ===== Today's status (the 3D valley was removed on 7 Dec 2026) ===== -->
+    <div class="row-main no-stage">
+      <aside class="card status-card" aria-label="छानिएको दिनको अवस्था">
+        <div id="loading" class="loading" role="status">३० वर्षको नदी डेटा लोड हुँदैछ…</div>
+        <div class="level-gauge" id="level-gauge" aria-hidden="true">
+          <p class="lg-title">नदीको तह</p>
+          <div class="lg-track">
+            <div class="lg-fill" id="lg-fill"></div>
+            <span class="lg-mark" data-k="max"><i></i>रेकर्ड</span>
+            <span class="lg-mark" data-k="p99"><i></i>अत्यधिक</span>
+            <span class="lg-mark" data-k="p95"><i></i>उच्च</span>
+            <span class="lg-mark" data-k="p50"><i></i>सामान्य</span>
+          </div>
+          <p class="lg-note">हरेक चरणमा स्केल दस गुणा बढ्छ</p>
+        </div>
+        <div id="status" class="status normal" aria-live="polite">
+          <p class="status-title" id="status-title">लोड हुँदैछ</p>
+          <p class="status-text" id="status-text"></p>
+        </div>
+        <dl class="readings">
+          <div><dt>नदीको बहाव</dt><dd id="flow">–</dd></div>
+          <div><dt>त्यस दिनको वर्षा</dt><dd id="rain">–</dd></div>
+          <div><dt>सबैभन्दा तेज हावा</dt><dd id="wind">–</dd></div>
+        </dl>
+        <p class="buildings" id="buildings"></p>
+        <div id="outlook" class="outlook">
+          <p id="outlook-text"></p>
+          <button type="button" class="btn small" id="outlook-jump" hidden>त्यो दिन देखाउनुहोस्</button>
+        </div>
+        <p class="season" id="season"></p>
+        <p class="official">आधिकारिक चेतावनी: <a id="official" href="#">–</a></p>
+        <p class="source" id="source"></p>
+      </aside>
+    </div>
+
+    <!-- ===== Main time series: flow, then rain on its own axis, sharing the same days ===== -->
+    <section class="card chart-card" aria-labelledby="flow-title">
+      <header class="card-head">
+        <div>
+          <h2 id="flow-title">नदीको बहाव</h2>
+          <p class="card-sub" id="flow-sub">प्रति सेकेन्ड घन मिटरमा दैनिक बहाव।</p>
+        </div>
+        <ul class="legend" aria-label="Legend">
+          <li><span class="key key-line"></span>नदीको बहाव</li>
+          <li><span class="key key-high"></span>असामान्य रूपमा उच्च (माथिल्लो ५% दिन)</li>
+          <li><span class="key key-extreme"></span>अत्यधिक (माथिल्लो १%)</li>
+          <li><span class="key key-forecast"></span>पूर्वानुमान</li>
+        </ul>
+      </header>
+      <div class="chart-wrap"><svg id="chart-flow" class="chart" role="img" aria-label="नदीको बहावको चार्ट"></svg></div>
+      <h3 class="mini-title" id="rain-title">दैनिक वर्षा, मिलिमिटर</h3>
+      <div class="chart-wrap"><svg id="chart-rain" class="chart chart-short" role="img" aria-label="दैनिक वर्षाको चार्ट"></svg></div>
+      <div class="scrub-row">
+        <button type="button" class="btn" id="play">चलाउनुहोस्</button>
+        <input type="range" id="scrub" min="0" max="1" value="0" step="1" aria-label="दिन छान्नुहोस्">
+        <output id="day" for="scrub">–</output>
+      </div>
+    </section>
+
+    <!-- ===== Measured on the ground: DHM gauge through the BIPAD portal ===== -->
+    <section class="card chart-card" aria-labelledby="gauge-title">
+      <header class="card-head">
+        <div>
+          <h2 id="gauge-title">नापिएको नदीको तह: <span id="gauge-name">DHM मापक</span></h2>
+          <p class="card-sub">जल तथा मौसम विज्ञान विभागले पछिल्ला ४८ घण्टामा नापेको पानीको तह, यस मापकका लागि विभागकै चेतावनी र खतरा तहसहित।</p>
+        </div>
+        <ul class="legend" aria-label="Legend">
+          <li><span class="key key-line"></span>नापिएको तह</li>
+          <li><span class="key key-high"></span>DHM चेतावनी तह</li>
+          <li><span class="key key-extreme"></span>DHM खतरा तह</li>
+        </ul>
+      </header>
+      <p class="gauge-status" id="gauge-status" aria-live="polite">पछिल्लो पठन लोड हुँदैछ…</p>
+      <div class="chart-wrap"><svg id="chart-gauge" class="chart chart-mid" role="img" aria-label="नापिएको नदीको तहको चार्ट"></svg></div>
+      <p class="card-sub gauge-source">स्रोत: <a href="https://www.dhm.gov.np/hydrology/river-watch">DHM River Watch</a>, नेपालको <a href="https://bipadportal.gov.np/">विपद् पोर्टल (BIPAD)</a> मार्फत प्रत्यक्ष पढिएको। यो पेजले विभागका पठन र तह मात्र देखाउँछ, आफ्नै तह तोक्दैन।</p>
+    </section>
+
+    <!-- ===== Analysis: context from 30 years of history ===== -->
+    <h2 class="section-title">तीस वर्षको सन्दर्भ</h2>
+    <div class="row-analysis">
+      <section class="card" aria-labelledby="season-title">
+        <header class="card-head">
+          <div>
+            <h2 id="season-title">मौसमी ढाँचा</h2>
+            <p class="card-sub"><span class="since">1995</span> यता हरेक महिनाको सामान्य दैनिक बहाव। रेखाले बीचको दिन देखाउँछ; पट्टीले १० मध्ये ८ दिन समेट्छ।</p>
+          </div>
+          <ul class="legend" aria-label="Legend">
+            <li><span class="key key-line"></span>बीचको दिन (मध्यिका)</li>
+            <li><span class="key key-band"></span>१०औँ देखि ९०औँ प्रतिशतक</li>
+            <li><span class="key key-dot"></span>पछिल्ला ३० दिनको औसत</li>
+          </ul>
+        </header>
+        <div class="chart-wrap"><svg id="chart-season" class="chart" role="img" aria-label="मौसमी ढाँचाको चार्ट"></svg></div>
+      </section>
+
+      <section class="card" aria-labelledby="dist-title">
+        <header class="card-head">
+          <div>
+            <h2 id="dist-title">छानिएको दिन कति असामान्य छ?</h2>
+            <p class="card-sub"><span class="since">1995</span> यताका सबै दिनमध्ये हरेक बहावमा परेका दिनको हिस्सा। बहावको स्केल हरेक चरणमा दस गुणा बढ्छ, त्यसैले बाढी र शान्त दिन एउटै चार्टमा अटाउँछन्।</p>
+          </div>
+          <ul class="legend" aria-label="Legend">
+            <li><span class="key key-bar"></span>दिनको हिस्सा</li>
+            <li><span class="key key-sel"></span>छानिएको दिन</li>
+          </ul>
+        </header>
+        <div class="chart-wrap"><svg id="chart-dist" class="chart" role="img" aria-label="बहाव वितरणको चार्ट"></svg></div>
+      </section>
+
+      <section class="card" aria-labelledby="annual-title">
+        <header class="card-head">
+          <div>
+            <h2 id="annual-title">हरेक वर्षको सबैभन्दा ठूलो बहाव</h2>
+            <p class="card-sub">हरेक पूरा वर्षको सबैभन्दा उच्च एक दिन। यहाँको ढाँचा एउटै कम्प्युटर मोडलबाट आएको हो, त्यसैले यो जलवायु प्रवृत्तिको प्रमाण होइन।</p>
+          </div>
+          <ul class="legend" aria-label="Legend">
+            <li><span class="key key-bar"></span>वार्षिक शिखर</li>
+            <li><span class="key key-sel"></span>रेकर्ड वर्ष</li>
+          </ul>
+        </header>
+        <div class="chart-wrap"><svg id="chart-annual" class="chart" role="img" aria-label="वार्षिक शिखर बहावको चार्ट"></svg></div>
+      </section>
+
+      <section class="card" aria-labelledby="compare-title">
+        <header class="card-head">
+          <div>
+            <h2 id="compare-title">अध्ययनका नदीहरूको तुलना</h2>
+            <p class="card-sub">हरेक नदीको बहावलाई त्यसकै सामान्य दिनले भाग गरिएको, त्यसैले ठूलो र सानो नदी एउटै स्केलमा आउँछन्। 1&times; भनेको सामान्य दिन; 10&times; भनेको दस गुणा बढी पानी।</p>
+          </div>
+          <ul class="legend" aria-label="Legend">
+            <li><span class="key key-line bag"></span>बागमती</li>
+            <li><span class="key key-line tri"></span>त्रिशूली</li>
+          </ul>
+        </header>
+        <div class="chart-wrap"><svg id="chart-compare" class="chart" role="img" aria-label="नदीहरूको तुलनाको चार्ट"></svg></div>
+      </section>
+    </div>
+    <section class="card peaks3d-card" aria-labelledby="p3-title">
+      <header class="card-head">
+        <div>
+          <h2 id="p3-title">हरेक बाढी वर्ष 3D मा</h2>
+          <p class="card-sub">हरेक स्तम्भ सन् १९९७ देखि २०२५ सम्मको एक वर्षको सबैभन्दा ठूलो बहाव हो, दुवै नदीका लागि। उचाइ त्यस नदीकै रेकर्डको हिस्सा हो, त्यसैले हरेक पङ्क्तिको रातो स्तम्भ त्यसको सबैभन्दा खराब वर्ष हो। चार्ट घुमाउन तान्नुहोस्, जुम गर्न स्क्रोल गर्नुहोस्, र पढ्न स्तम्भमाथि माउस लैजानुहोस् (वा Tab थिचेर तीर कुञ्जी प्रयोग गर्नुहोस्)।</p>
+        </div>
+        <ul class="legend" aria-label="Legend">
+          <li><span class="key key-bar bag"></span>बागमती, अगाडिको पङ्क्ति</li>
+          <li><span class="key key-bar tri"></span>त्रिशूली, पछाडिको पङ्क्ति</li>
+          <li><span class="key key-rec"></span>रेकर्ड वर्ष</li>
+        </ul>
+      </header>
+      <div class="p3-wrap" id="peaks3d">
+        <canvas aria-label="दुवै नदीको वार्षिक शिखर बहावको 3D चार्ट। यिनै अङ्क माथिको हरेक वर्षको सबैभन्दा ठूलो बहाव चार्टमा छन्।"></canvas>
+        <div class="p3-tip" role="presentation" hidden></div>
+        <p class="p3-live visually-hidden" aria-live="polite"></p>
+      </div>
+      <p class="card-sub">बागमतीको रेकर्ड १२ अगस्ट २०१७ मा 1,314 m³/s हो; त्रिशूलीको ६ अगस्ट २००९ मा 924 m³/s। सेप्टेम्बर २०२४ को काठमाडौँ बाढी यस मोडल बिन्दुमा बागमतीको रेकर्डको करिब आधासम्म पुग्यो। मोडल: Open-Meteo मार्फत GloFAS।</p>
+    </section>
+
+    <!-- ===== Impact: what three floods cost, and how much warning each gave ===== -->
+    <section class="impact-section" id="impact" aria-labelledby="impact-title">
+      <h2 id="impact-title" class="section-title">तीन बाढीको मूल्य</h2>
+      <p class="impact-lede">नदी मानिससम्म नपुगेसम्म उच्च नदी केवल एउटा अङ्क हो। यी तीन बाढी यस परियोजनाले पछ्याएका हुन्। चेतावनी जति लामो, मानिसलाई सर्न त्यति बढी समय।</p>
+      <div class="impact-grid">
+        <article class="impact-card" data-event="2024" data-river="nepal" style="--ev:#F304FF">
+          <p class="impact-when">२७ देखि २९ सेप्टेम्बर २०२४</p>
+          <h3>मनसुनी वर्षा, काठमाडौँ र बागमती</h3>
+          <p class="impact-warn">वर्षाअघि <b>३ दिन</b> को चेतावनी</p>
+          <dl class="impact-stats">
+            <div><dt>नेपालभर मृत्यु</dt><dd>224</dd></div>
+            <div><dt>घर ध्वस्त</dt><dd>5,996</dd></div>
+            <div><dt>आर्थिक क्षति</dt><dd>रु 46.68 अर्ब</dd></div>
+          </dl>
+          <button type="button" class="impact-btn" data-event="2024">२०२४ को बागमती हेर्नुहोस्</button>
+          <p class="impact-src">स्रोत: <a href="https://www.adrc.asia/view_disaster_en.php?Lang=en&amp;Key=2718">IFRC via ADRC</a>, <a href="https://kathmandupost.com/money/2024/11/08/late-september-rains-inflict-an-estimated-rs46-68-billion-loss-on-nepal">Kathmandu Post, 8 Nov 2024</a></p>
+        </article>
+        <article class="impact-card" data-event="2025" data-river="trishuli" style="--ev:#0000FF">
+          <p class="impact-when">८ जुलाई २०२५</p>
+          <h3>तिब्बतमा हिमताल फुट्यो, भोटेकोशी</h3>
+          <p class="impact-warn"><b>कुनै चेतावनी भएन</b>: पूर्वानुमान गर्ने वर्षा नै थिएन</p>
+          <dl class="impact-stats">
+            <div><dt>मृत्यु</dt><dd>9</dd></div>
+            <div><dt>बेपत्ता</dt><dd>19</dd></div>
+            <div><dt>जलविद्युत् आयोजना नराम्ररी क्षतिग्रस्त</dt><dd>4</dd></div>
+          </dl>
+          <button type="button" class="impact-btn" data-event="2025">२०२५ को त्रिशूली हेर्नुहोस्</button>
+          <p class="impact-src">स्रोत: <a href="https://kathmandupost.com/national/2025/07/09/search-continues-for-19-missing-after-rasuwa-flood-nine-confirmed-dead">Kathmandu Post, 9 Jul 2025</a>, <a href="https://kathmandupost.com/visual-stories/2025/07/10/flood-from-tibet-leaves-trail-of-destruction-in-rasuwa">Kathmandu Post, 10 Jul 2025</a></p>
+        </article>
+        <article class="impact-card" data-event="2026" data-river="trishuli" style="--ev:#0000FF">
+          <p class="impact-when">२६ अगस्ट २०२६</p>
+          <h3>त्रिशूलीमाथि हिमनदी खस्यो</h3>
+          <p class="impact-warn">हिउँ खसेदेखि पहिलो एसएमएस चेतावनीसम्म <b>३८ मिनेट</b></p>
+          <dl class="impact-stats">
+            <div><dt>मृत्यु</dt><dd>1,455+</dd></div>
+            <div><dt>बेपत्ता</dt><dd>5,285</dd></div>
+            <div><dt>घर ध्वस्त</dt><dd>8,317</dd></div>
+          </dl>
+          <button type="button" class="impact-btn" data-event="2026">अहिलेको त्रिशूली हेर्नुहोस्</button>
+          <p class="impact-src">स्रोत: <a href="https://www.usnews.com/news/world/articles/2026-10-07/nepal-ends-search-for-thousands-of-flood-victims-as-family-reactions-range-from-anger-to-relief">AP via US News, 7 Oct 2026</a>, <a href="https://kathmandupost.com/national/2026/09/02/nepal-sent-its-disaster-alert-38-minutes-after-the-glacier-collapse-it-wasn-t-enough">Kathmandu Post, 2 Sep 2026</a></p>
+        </article>
+      </div>
+      <figure class="impact-chart" aria-labelledby="impact-cap">
+        <figcaption id="impact-cap">हरेक बाढीमा मृत्यु भएका मानिस, एउटै स्केलमा</figcaption>
+        <ul class="impact-bars">
+          <li style="--v:224;--ev:#F304FF"><span class="ib-label">सेप्टेम्बर २०२४, वर्षा</span><span class="ib-bar"></span><span class="ib-val">224</span><span class="ib-warn">३ दिनको चेतावनी</span></li>
+          <li style="--v:9;--ev:#0000FF"><span class="ib-label">जुलाई २०२५, हिमताल</span><span class="ib-bar"></span><span class="ib-val">9</span><span class="ib-warn">चेतावनी भएन</span></li>
+          <li style="--v:1455;--ev:#0000FF"><span class="ib-label">अगस्ट २०२६, हिमनदी</span><span class="ib-bar"></span><span class="ib-val">1,455+</span><span class="ib-warn">३८ मिनेट</span></li>
+        </ul>
+        <p class="impact-note">यी गणना हरेक बाढीपछि फरक-फरक समयमा गरिएका हुन् र २०२४ को अङ्कले पूरै नेपाल समेट्छ, त्यसैले यिनलाई ठ्याक्कै क्रम नभई आकारको अनुमानका रूपमा पढ्नुहोस्। चेतावनीको समय मात्र कारण होइन: २०२६ को बाढी धेरै ठूलो पनि थियो।</p>
+      </figure>
+    </section>
+
+    <!-- ===== Two simulations (moved here from simulate.html; each opens full screen) ===== -->
+    <section class="sims-section" id="simulations" aria-labelledby="sims-title">
+      <div class="sims-intro">
+        <p class="sims-pill">दुई सिमुलेसन</p>
+        <h2 id="sims-title">बढाउनुहोस्। कसले तिर्छ, हेर्नुहोस्।</h2>
+        <p class="sims-lede">कथाले बाढीलाई कारणदेखि क्षतिसम्म पछ्याउँछ। यी सिमुलेसनले त्यसपछाडि के छ भन्ने देखाउँछन्: जति धेरै बाल्छ र फाल्छ, त्यति धेरै कमाउने उद्योग, र त्यो बालाइले पृथ्वीवरिपरि थुनेको ताप। हरेकलाई तह १ देखि ५ सम्म बढाउनुहोस् र लागत हिसाबको पानाबाट हटेर जमिन, पानी र हावामा सरेको हेर्नुहोस्।</p>
+        <p class="sims-why">बाढी ड्यासबोर्डमा यिनीहरू किन? माथिका चार्टले असर देखाउँछन्: नदी बढ्नु र त्यसको मूल्य। सिमुलेसनले ती सबैको जरामा रहेको कारण देखाउँछन्, त्यसैले समस्याका दुवै छेउ एकै ठाउँमा देख्न सकिन्छ।</p>
+      </div>
+
+      <div class="sims">
+        <article class="sim-card" aria-labelledby="ashford-title">
+          <a class="sim-media" href="simulations/ashford-works.html" tabindex="-1" aria-hidden="true">
+            <img src="assets/sim-ashford-works.jpg" alt="" width="1280" height="720" loading="lazy">
+          </a>
+          <div class="sim-body">
+            <p class="sim-tag">सिमुलेसन १ · हावा, पानी र जमिन</p>
+            <h3 id="ashford-title">Ashford Works</h3>
+            <p>नदी किनारको एउटा कारखाना, जसलाई तपाईं अझ “कुशल” बनाउन सक्नुहुन्छ। हरेक सुधारले उत्पादन र नाफा थप्छ, साथै धेरै धुवाँ, विषाक्त पानी र मरेको जमिन पनि। तल्लो भागमा नदी कालो हुन्छ र मरेका माछा उत्रिन्छन्, चराहरू जान्छन्, र खेतहरू कारखानाबाट बाहिरतिर सुक्दै जान्छन्।</p>
+            <ul class="try">
+              <li>उत्पादन तह १ देखि ५ सम्म बढाउनुहोस्</li>
+              <li>छिटो चलाउनुहोस्, मेसिन थप्नुहोस्, खर्च घटाउनुहोस्</li>
+              <li>कारखाना, नदी र गाउँमाथि उड्नुहोस्</li>
+            </ul>
+            <a class="sim-btn" href="simulations/ashford-works.html">Ashford Works खोल्नुहोस् <span class="arrow" aria-hidden="true">&#8594;</span></a>
+          </div>
+        </article>
+
+        <article class="sim-card" aria-labelledby="carbon-title">
+          <a class="sim-media" href="simulations/carbon-blanket.html" tabindex="-1" aria-hidden="true">
+            <img src="assets/sim-carbon-blanket.jpg" alt="" width="1280" height="720" loading="lazy">
+          </a>
+          <div class="sim-body">
+            <p class="sim-tag">सिमुलेसन २ · कार्बन र ताप</p>
+            <h3 id="carbon-title">Carbon Blanket</h3>
+            <p>भित्रसम्म देखिने गरी काटिएको कोइलाको विद्युत् केन्द्र: भट्टी, बोइलर, बाफ, टर्बाइन र जेनेरेटर। यसको धुवाँ कार्बन डाइअक्साइडका अणुमा टुक्रिन्छ, जुन पृथ्वीवरिपरि कम्बलजस्तै जम्मा हुन्छ। घाम छिर्छ, तर जमिनले फाल्ने ताप फेरि तलै फर्काइन्छ, त्यसैले जमिन तात्छ र हिउँको टोपी खुम्चिन्छ। उत्पादन घटाउँदा पनि कम्बल रहिरहन्छ: हावाबाट कार्बन डाइअक्साइड बिस्तारै मात्र हट्छ।</p>
+            <ul class="try">
+              <li>उत्पादन तह १ देखि ५ सम्म बढाउनुहोस्</li>
+              <li>छिटो चलाउनुहोस्, बोइलर थप्नुहोस्, सस्तो कोइला बाल्नुहोस्</li>
+              <li>Space ले रोक्छ, R ले सुरुबाट थाल्छ</li>
+            </ul>
+            <a class="sim-btn" href="simulations/carbon-blanket.html">Carbon Blanket खोल्नुहोस् <span class="arrow" aria-hidden="true">&#8594;</span></a>
+          </div>
+        </article>
+      </div>
+
+      <div class="sims-notes">
+        <div>
+          <h3>सुरु गर्नुअघि</h3>
+          <ul>
+            <li>हरेक सिमुलेसन पूरा स्क्रिनमा खुल्छ। फर्कन माथि बायाँको <strong>All simulations</strong> थिच्नुहोस्।</li>
+            <li>वरिपरि हेर्न तान्नुहोस्, जुम गर्न स्क्रोल गर्नुहोस् वा औँलाले चिम्ट्याउनुहोस्, वा तलका क्यामेरा बटन प्रयोग गर्नुहोस्।</li>
+            <li><strong>Sound</strong> नथिचेसम्म आवाज बन्द रहन्छ।</li>
+            <li>यिनलाई 3D ग्राफिक्स (WebGL) चाहिन्छ, जुन पछिल्ला केही वर्षका धेरैजसो फोन र ल्यापटपमा हुन्छ। पुराना उपकरणमा चाल सहज राख्न तस्बिर अलि धमिलो हुन्छ।</li>
+          </ul>
+        </div>
+        <div>
+          <h3>यो कथासँग कसरी जोडिन्छ</h3>
+          <p><a href="index-ne.html">कथामा</a>, सन् २०२६ मा कार्बन डाइअक्साइड करिब ४३२ पीपीएम पुग्छ, उद्योगअघि करिब २८० थियो, र हिमालका हिमनदीले सन् २००० अघिभन्दा दोब्बर छिटो हिउँ गुमाइरहेका छन्। Carbon Blanket ले यसको प्रक्रिया देखाउँछ: जति धेरै कार्बन डाइअक्साइड, अन्तरिक्षमा त्यति कम ताप उम्किन्छ।</p>
+          <p class="sims-disclaimer"><strong>यी मोडल हुन्, मापन होइनन्।</strong> Ashford Works काल्पनिक ठाउँ हो। दुवै सिमुलेसनका उत्पादन, नाफा, हावा, पानी, तापक्रम र हिउँका अङ्क एउटा विचार देखाउन बनाइएका हुन्, कुनै वास्तविक कारखाना वा विद्युत् केन्द्रको वर्णन होइनन्।</p>
+        </div>
+      </div>
+    </section>
+
+    <p class="sdg-note">संयुक्त राष्ट्रसंघको <a href="https://sdgs.un.org/goals/goal13">दिगो विकास लक्ष्य १३: जलवायु कार्य</a> सम्बन्धी परियोजनाको अंश, लक्ष्य ११ (सुरक्षित सहर) र लक्ष्य १७ (खुला डेटा) सँग जोडिएको।</p>
+  </main>
+
+  <div class="tooltip" id="tooltip" role="status" hidden></div>
+
+  <section id="data" class="data" aria-labelledby="data-title">
+    <h2 id="data-title">ड्यासबोर्डपछाडिको डेटा</h2>
+    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="table-caption">
+      <table>
+        <caption id="table-caption"></caption>
+        <thead><tr><th scope="col">दिन</th><th scope="col">बहाव (m³/s)</th><th scope="col">वर्षा (मिमि)</th><th scope="col">हावा (किमी/घण्टा)</th><th scope="col">तह</th></tr></thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+
+    <h2>तहहरू कसरी काम गर्छन्</h2>
+    <p>हरेक नदीलाई सन् १९९५ यताको त्यसकै दैनिक बहावसँग तुलना गरिन्छ, किनकि त्रिशूलीको सामान्य दिन सानो नदीका लागि बाढी हुन्छ। कुनै दिनको बहाव विगतका ९५% दिनभन्दा बढी हुँदा त्यो <strong>असामान्य रूपमा उच्च</strong>, र ९९% भन्दा बढी हुँदा <strong>अत्यधिक</strong> मानिन्छ। पूर्व चेतावनीले १६ दिनको पूर्वानुमानमा यीमध्ये कुनै रेखा पार गर्ने पहिलो दिन खोज्छ।</p>
+    <p>नदीको बहाव पानीमा राखिएको मापकबाट नभई विश्वव्यापी कम्प्युटर मोडलबाट आउँछ, त्यसैले यो जमिनमा नापिएको भन्दा फरक हुन सक्छ। यी तह मोडलकै हुन्, हरेक मापकका लागि जल तथा मौसम विज्ञान विभागले तोकेका आधिकारिक चेतावनी र खतरा तह होइनन्। मोडलले हिमताल फुट्ने वा हिउँ खस्ने कुराको पूर्वानुमान पनि गर्न सक्दैन, र त्रिशूलीका हालका सबैभन्दा घातक बाढी यसरी नै सुरु भएका थिए। त्यसैले यो साइट प्रदर्शन मात्र हो, चेतावनी सेवा होइन।</p>
+
+    <h2>स्रोत र श्रेय</h2>
+    <ul class="credits">
+      <li>नदीको बहाव: <a href="https://open-meteo.com/en/docs/flood-api">Open-Meteo Global Flood API</a>, Copernicus Emergency Management Service को GloFAS डेटा प्रयोग गरेर। इजाजत CC BY 4.0।</li>
+      <li>वर्षा र हावा: <a href="https://open-meteo.com/">Open-Meteo</a> मौसम पूर्वानुमान API। इजाजत CC BY 4.0।</li>
+      <li>नापिएको नदीको तह, चेतावनी र खतरा तह: <a href="https://www.dhm.gov.np/hydrology/river-watch">जल तथा मौसम विज्ञान विभाग, नेपाल</a>, <a href="https://bipadportal.gov.np/">विपद् पोर्टल (BIPAD)</a> मार्फत (नेपाल सरकार)।</li>
+      <li>चार्ट: यही परियोजनाले SVG र साधारण JavaScript मा बनाएको (<code>js/charts.js</code>)।</li>
+      <li>सिमुलेसन: <a href="https://threejs.org/">Three.js</a> r128, यसका OrbitControls, BufferGeometryUtils र post-processing add-on सहित, MIT इजाजत। Ashford Works को आकाश: Three.js Sky add-on, Preetham, Shirley र Smits (1999) मा आधारित। आवाज ब्राउजरमै Web Audio API ले बनाइएको। सिमुलेसनका अक्षर: Barlow Condensed, Public Sans र JetBrains Mono (SIL Open Font Licence)।</li>
+      <li>अक्षर: IBM Plex र Noto Sans Devanagari, SIL Open Font Licence।</li>
+    </ul>
+  </section>
+
+  <div id="info" class="info" role="dialog" aria-labelledby="info-title" hidden>
+    <p class="info-title" id="info-title">विवरण</p>
+    <p id="info-text"></p>
+    <button type="button" class="btn small" id="info-close">बन्द गर्नुहोस्</button>
+  </div>
+
+  <script src="js/nav.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="data/saved-rivers.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/vendor/three.min.js"></script>
+  <script src="js/vendor/OrbitControls.js"></script>
+  <script src="js/peaks3d.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

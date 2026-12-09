@@ -8,7 +8,9 @@
 
 const Charts = (() => {
   const NS = 'http://www.w3.org/2000/svg';
-  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const MONTHS = LANG_NE
+    ? ['जनवरी', 'फेब्रु', 'मार्च', 'अप्रिल', 'मे', 'जुन', 'जुलाई', 'अगस्ट', 'सेप्टे', 'अक्टो', 'नोभे', 'डिसे']
+    : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   /* ---------- Small helpers ---------- */
   function el(tag, attrs = {}, parent) {
@@ -49,14 +51,18 @@ const Charts = (() => {
     if (v === 0) return '0';
     const a = Math.abs(v);
     if (a >= 10000) return `${(v / 1000).toFixed(0)}K`;
-    if (a >= 100) return Math.round(v).toLocaleString('en-GB');
+    if (a >= 100) return Math.round(v).toLocaleString(LOCALE);
     if (a >= 10) return v.toFixed(0);
     if (a >= 1) return v.toFixed(1);
     return v.toFixed(2);
   }
-  const shortDate = (s, year = false) => new Date(s + 'T12:00:00Z').toLocaleDateString('en-GB',
-    year ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' });
-  const longDate = s => new Date(s + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
+  // Nepali axis dates use short month names (day first), so ticks stay as narrow as the English ones
+  const shortDate = (s, year = false) => {
+    const d = new Date(s + 'T12:00:00Z');
+    if (LANG_NE) return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}${year ? ' ' + d.getUTCFullYear() : ''}`;
+    return d.toLocaleDateString('en-GB', year ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' });
+  };
+  const longDate = s => localDate(new Date(s + 'T12:00:00Z'), { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
 
   /* Column with a 4px rounded top and a square base. */
   function barPath(x, y, w, h, r = 4) {
@@ -157,12 +163,12 @@ const Charts = (() => {
     if (f >= 0) {
       const fx = Math.max(0, x(f) - step / 2);
       el('rect', { x: fx, y: 0, width: w - fx, height: h, class: 'forecast-bg' }, g);
-      text(g, fx + 6, -8, 'Forecast', { class: 'forecast-label' });
+      text(g, fx + 6, -8, TR('Forecast', 'पूर्वानुमान'), { class: 'forecast-label' });
     }
 
     // Threshold lines (dashed: they are thresholds, not gridlines)
     const rules = [];
-    [[stats.p95, 'rule-high', narrow ? 'High' : 'Unusually high'], [stats.p99, 'rule-extreme', 'Extreme']].forEach(([v, cls, name]) => {
+    [[stats.p95, 'rule-high', narrow ? TR('High', 'उच्च') : TR('Unusually high', 'असामान्य रूपमा उच्च')], [stats.p99, 'rule-extreme', TR('Extreme', 'अत्यधिक')]].forEach(([v, cls, name]) => {
       if (v > ymax) return;
       el('line', { x1: 0, x2: w, y1: y(v), y2: y(v), class: cls }, g);
       rules.push({ y: y(v), name, value: narrow ? num(v) : `${num(v)} m³/s` });
@@ -189,7 +195,7 @@ const Charts = (() => {
     const ti = days.findIndex(d => d.date === today);
     if (ti >= 0 && mode === 'live') {
       el('line', { x1: x(ti), x2: x(ti), y1: 0, y2: h, class: 'today-line' }, g);
-      text(g, x(ti) - 4, 10, 'Today', { 'text-anchor': 'end', class: 'axis-label' });
+      text(g, x(ti) - 4, 10, TR('Today', 'आज'), { 'text-anchor': 'end', class: 'axis-label' });
     }
     el('line', { x1: x(sel), x2: x(sel), y1: 0, y2: h, class: 'sel-line' }, g);
     el('circle', { cx: x(sel), cy: y(days[sel].flow), r: 5, class: 'dot', fill: cssVar('--mark') }, g);
@@ -204,10 +210,10 @@ const Charts = (() => {
     hit.addEventListener('pointermove', e => {
       const i = idxAt(e), d = days[i];
       cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.setAttribute('visibility', 'visible');
-      const tag = d.date === today ? ' (today)' : d.forecast ? ' (forecast)' : '';
+      const tag = d.date === today ? TR(' (today)', ' (आज)') : d.forecast ? TR(' (forecast)', ' (पूर्वानुमान)') : '';
       showTip(e, longDate(d.date) + tag, [
-        { value: `${num(d.flow)} m³/s`, label: 'river flow', colour },
-        ...(d.rain != null ? [{ value: `${num(d.rain)} mm`, label: 'rain' }] : []),
+        { value: `${num(d.flow)} m³/s`, label: TR('river flow', 'नदीको बहाव'), colour },
+        ...(d.rain != null ? [{ value: `${num(d.rain)} ${TR('mm', 'मिमि')}`, label: TR('rain', 'वर्षा') }] : []),
         { value: levelName(d.flow, stats), label: '' }
       ]);
     });
@@ -220,13 +226,16 @@ const Charts = (() => {
     };
 
     const peak = days.reduce((a, b) => (b.flow > a.flow ? b : a));
-    svg.setAttribute('aria-label', `River flow from ${longDate(days[0].date)} to ${longDate(days[n - 1].date)}. ` +
+    svg.setAttribute('aria-label', TR(`River flow from ${longDate(days[0].date)} to ${longDate(days[n - 1].date)}. ` +
       `Highest ${num(peak.flow)} cubic metres per second on ${longDate(peak.date)}. Unusually high from ${num(stats.p95)}, extreme from ${num(stats.p99)}. ` +
-      'Use the left and right arrow keys to choose a day. All values are in the data table below.');
+      'Use the left and right arrow keys to choose a day. All values are in the data table below.',
+      `${longDate(days[0].date)} देखि ${longDate(days[n - 1].date)} सम्मको नदीको बहाव। ` +
+      `सबैभन्दा बढी ${longDate(peak.date)} मा प्रति सेकेन्ड ${num(peak.flow)} घन मिटर। ${num(stats.p95)} देखि असामान्य रूपमा उच्च, ${num(stats.p99)} देखि अत्यधिक। ` +
+      'दिन छान्न दायाँ र बायाँ तीर कुञ्जी प्रयोग गर्नुहोस्। सबै मान तलको तालिकामा छन्।'));
   }
 
   function levelName(v, s) {
-    return v >= s.p99 ? 'Extreme' : v >= s.p95 ? 'Unusually high' : 'Normal flow';
+    return v >= s.p99 ? TR('Extreme', 'अत्यधिक') : v >= s.p95 ? TR('Unusually high', 'असामान्य रूपमा उच्च') : TR('Normal flow', 'सामान्य बहाव');
   }
 
   /* ---------- 2. Daily rain (same days and margins as the flow chart, its own axis) ---------- */
@@ -239,8 +248,8 @@ const Charts = (() => {
     const x = i => step / 2 + i * step; // same positions as the flow chart
     const vals = days.map(d => d.rain);
     if (mode === 'replay' || vals.every(v => v == null)) {
-      text(g, w / 2, h / 2 + 4, 'Rain is not available for past events in this data.', { 'text-anchor': 'middle', class: 'empty-note' });
-      svg.setAttribute('aria-label', 'No rain data for this period.');
+      text(g, w / 2, h / 2 + 4, TR('Rain is not available for past events in this data.', 'यस डेटामा विगतका घटनाको वर्षा उपलब्ध छैन।'), { 'text-anchor': 'middle', class: 'empty-note' });
+      svg.setAttribute('aria-label', TR('No rain data for this period.', 'यस अवधिको वर्षाको डेटा छैन।'));
       return;
     }
     const ticks = niceTicks(Math.max(5, ...vals.filter(v => v != null)), 2);
@@ -258,12 +267,12 @@ const Charts = (() => {
         class: 'bar', fill: isSel ? cssVar('--mark') : cssVar('--neutral'), opacity: d.forecast && !isSel ? 0.6 : 1
       }, g);
       if (!bar.getAttribute('d')) return;
-      const tag = d.date === today ? ' (today)' : d.forecast ? ' (forecast)' : '';
-      hoverable(bar, longDate(d.date) + tag, [{ value: `${num(d.rain)} mm`, label: 'rain' }]);
+      const tag = d.date === today ? TR(' (today)', ' (आज)') : d.forecast ? TR(' (forecast)', ' (पूर्वानुमान)') : '';
+      hoverable(bar, longDate(d.date) + tag, [{ value: `${num(d.rain)} ${TR('mm', 'मिमि')}`, label: TR('rain', 'वर्षा') }]);
     });
     el('line', { x1: 0, x2: w, y1: h, y2: h, class: 'baseline' }, g);
     const total = vals.reduce((a, v) => a + (v || 0), 0);
-    svg.setAttribute('aria-label', `Daily rain for the same days, ${num(total)} millimetres in total. All values are in the data table below.`);
+    svg.setAttribute('aria-label', TR(`Daily rain for the same days, ${num(total)} millimetres in total. All values are in the data table below.`, `उही दिनहरूको दैनिक वर्षा, जम्मा ${num(total)} मिलिमिटर। सबै मान तलको तालिकामा छन्।`));
   }
 
   /* ---------- 3. Seasonal pattern: median line inside a 10th-90th percentile band ---------- */
@@ -284,28 +293,30 @@ const Charts = (() => {
     el('path', { d: `${upper}${lower}Z`, fill: colour, opacity: 0.16 }, g);
     el('path', { d: s.map((d, i) => `${i ? 'L' : 'M'}${x(i)},${y(d.p50)}`).join(''), class: 'series-line', stroke: colour }, g);
     el('line', { x1: 0, x2: w, y1: h, y2: h, class: 'baseline' }, g);
-    s.forEach((d, i) => text(g, x(i), h + 18, MONTHS[i].charAt(0) + (w > 420 ? MONTHS[i].slice(1) : ''), { 'text-anchor': 'middle', class: 'tick' }));
+    s.forEach((d, i) => text(g, x(i), h + 18, (LANG_NE || w > 420 ? MONTHS[i] : MONTHS[i].charAt(0)), { 'text-anchor': 'middle', class: 'tick' }));
 
     if (recent) {
       const cx = x(recent.month), cy = y(recent.mean);
       el('circle', { cx, cy, r: 5, class: 'dot', fill: cssVar('--mark') }, g);
       const right = recent.month < 8;
-      text(g, cx + (right ? 10 : -10), cy - 8, 'Last 30 days', { class: 'end-label', 'text-anchor': right ? 'start' : 'end' });
+      text(g, cx + (right ? 10 : -10), cy - 8, TR('Last 30 days', 'पछिल्ला ३० दिन'), { class: 'end-label', 'text-anchor': right ? 'start' : 'end' });
     }
     // One hover column per month
     s.forEach((d, i) => {
       const col = el('rect', { x: bandW * i, y: 0, width: bandW, height: h, class: 'hit' }, g);
       const rows = [
-        { value: `${num(d.p50)} m³/s`, label: 'middle day', colour },
-        { value: `${num(d.p10)}–${num(d.p90)}`, label: '8 in 10 days' }
+        { value: `${num(d.p50)} m³/s`, label: TR('middle day', 'बीचको दिन'), colour },
+        { value: `${num(d.p10)}–${num(d.p90)}`, label: TR('8 in 10 days', '१० मध्ये ८ दिन') }
       ];
-      if (recent && recent.month === i) rows.push({ value: `${num(recent.mean)} m³/s`, label: 'last 30 days', colour: cssVar('--mark') });
-      hoverable(col, `${MONTHS[i]}, ${since} to now`, rows);
+      if (recent && recent.month === i) rows.push({ value: `${num(recent.mean)} m³/s`, label: TR('last 30 days', 'पछिल्ला ३० दिन'), colour: cssVar('--mark') });
+      hoverable(col, TR(`${MONTHS[i]}, ${since} to now`, `${MONTHS[i]}, ${since} देखि अहिलेसम्म`), rows);
     });
     const wettest = s.reduce((a, b) => (b.p50 > a.p50 ? b : a));
     const driest = s.reduce((a, b) => (b.p50 < a.p50 ? b : a));
-    svg.setAttribute('aria-label', `Seasonal pattern since ${since}. Flow is highest in ${MONTHS[wettest.month]}, with a middle day of ${num(wettest.p50)} cubic metres per second, and lowest in ${MONTHS[driest.month]} at ${num(driest.p50)}.` +
-      (recent ? ` The last 30 days averaged ${num(recent.mean)}.` : ''));
+    svg.setAttribute('aria-label', TR(`Seasonal pattern since ${since}. Flow is highest in ${MONTHS[wettest.month]}, with a middle day of ${num(wettest.p50)} cubic metres per second, and lowest in ${MONTHS[driest.month]} at ${num(driest.p50)}.` +
+      (recent ? ` The last 30 days averaged ${num(recent.mean)}.` : ''),
+      `${since} देखिको मौसमी ढाँचा। बहाव ${MONTHS[wettest.month]} मा सबैभन्दा बढी हुन्छ (बीचको दिन प्रति सेकेन्ड ${num(wettest.p50)} घन मिटर), र ${MONTHS[driest.month]} मा सबैभन्दा कम (${num(driest.p50)})।` +
+      (recent ? ` पछिल्ला ३० दिनको औसत ${num(recent.mean)}।` : '')));
   }
 
   /* ---------- 4. Distribution of daily flow (log scale), with the selected day ---------- */
@@ -327,18 +338,18 @@ const Charts = (() => {
       const x0 = x(b.from) + 1, bw = Math.min(24, x(b.to) - x(b.from) - 2);
       const bar = el('path', { d: barPath(x0 + (x(b.to) - x(b.from) - 2 - bw) / 2, y(b.share * 100), bw, h - y(b.share * 100)), class: 'bar', fill: i === selIdx ? colour : cssVar('--neutral') }, g);
       if (!bar.getAttribute('d')) return;
-      hoverable(bar, `${num(b.from)} to ${num(b.to)} m³/s`, [{ value: `${(b.share * 100).toFixed(1)}%`, label: 'of days' }]);
+      hoverable(bar, TR(`${num(b.from)} to ${num(b.to)} m³/s`, `${num(b.from)} देखि ${num(b.to)} m³/s`), [{ value: `${(b.share * 100).toFixed(1)}%`, label: TR('of days', 'दिन') }]);
     });
     el('line', { x1: 0, x2: w, y1: h, y2: h, class: 'baseline' }, g);
 
     // Thresholds and the selected day, labelled above the plot
-    [[stats.p95, 'rule-high', 'Top 5%'], [stats.p99, 'rule-extreme', 'Top 1%']].forEach(([v, cls, name], k) => {
+    [[stats.p95, 'rule-high', TR('Top 5%', 'माथिल्लो 5%')], [stats.p99, 'rule-extreme', TR('Top 1%', 'माथिल्लो 1%')]].forEach(([v, cls, name], k) => {
       el('line', { x1: x(v), x2: x(v), y1: -6, y2: h, class: cls }, g);
       text(g, x(v) + 4, k ? -10 : 4, name, { class: 'rule-label' });
     });
     const sx = x(Math.max(value, 10 ** lo));
     el('path', { d: `M${sx - 5},${-22}L${sx + 5},${-22}L${sx},${-14}Z`, fill: cssVar('--mark') }, g);
-    text(g, sx + (sx > w * 0.6 ? -8 : 8), -16, 'Selected day', { class: 'end-label', 'text-anchor': sx > w * 0.6 ? 'end' : 'start' });
+    text(g, sx + (sx > w * 0.6 ? -8 : 8), -16, TR('Selected day', 'छानिएको दिन'), { class: 'end-label', 'text-anchor': sx > w * 0.6 ? 'end' : 'start' });
 
     // Powers of ten along the bottom
     const mults = hi - lo < 3.2 ? [1, 2, 5] : [1];
@@ -350,14 +361,14 @@ const Charts = (() => {
       });
     }
     text(g, w, h + 18, 'm³/s', { 'text-anchor': 'end', class: 'axis-label' });
-    svg.setAttribute('aria-label', `Distribution of daily flow since ${since}. The selected day, ${num(value)} cubic metres per second, is in the highlighted bar. Top 5% of days start at ${num(stats.p95)}, top 1% at ${num(stats.p99)}.`);
+    svg.setAttribute('aria-label', TR(`Distribution of daily flow since ${since}. The selected day, ${num(value)} cubic metres per second, is in the highlighted bar. Top 5% of days start at ${num(stats.p95)}, top 1% at ${num(stats.p99)}.`, `${since} देखिको दैनिक बहावको वितरण। छानिएको दिन, प्रति सेकेन्ड ${num(value)} घन मिटर, हाइलाइट गरिएको स्तम्भमा छ। माथिल्लो 5% दिन ${num(stats.p95)} बाट र माथिल्लो 1% ${num(stats.p99)} बाट सुरु हुन्छन्।`));
   }
 
   /* ---------- 5. Biggest flow each year (record year highlighted) ---------- */
   function annual(svg, { annual: years, record }) {
     const m = { t: 22, r: 12, b: 28, l: 52 };
     const { g, w, h } = frame(svg, m);
-    if (!years.length) { text(g, w / 2, h / 2, 'Not enough complete years.', { 'text-anchor': 'middle', class: 'empty-note' }); return; }
+    if (!years.length) { text(g, w / 2, h / 2, TR('Not enough complete years.', 'पर्याप्त पूरा वर्ष छैनन्।'), { 'text-anchor': 'middle', class: 'empty-note' }); return; }
     const band = w / years.length;
     const ticks = niceTicks(Math.max(...years.map(d => d.max)) * 1.08, 4);
     const ymax = ticks[ticks.length - 1];
@@ -371,12 +382,12 @@ const Charts = (() => {
       const isRec = d.year === best.year;
       const bx = band * i + (band - bw) / 2;
       const bar = el('path', { d: barPath(bx, y(d.max), bw, h - y(d.max)), class: 'bar', fill: isRec ? colour : cssVar('--neutral') }, g);
-      hoverable(bar, String(d.year), [{ value: `${num(d.max)} m³/s`, label: `on ${shortDate(d.date)}`, colour: isRec ? colour : undefined }]);
+      hoverable(bar, String(d.year), [{ value: `${num(d.max)} m³/s`, label: TR(`on ${shortDate(d.date)}`, `${shortDate(d.date)} मा`), colour: isRec ? colour : undefined }]);
       if (isRec) text(g, bx + bw / 2, y(d.max) - 6, num(d.max), { 'text-anchor': 'middle', class: 'end-label' });
       if (d.year % 5 === 0) text(g, bx + bw / 2, h + 18, String(d.year), { 'text-anchor': 'middle', class: 'tick' });
     });
     el('line', { x1: 0, x2: w, y1: h, y2: h, class: 'baseline' }, g);
-    svg.setAttribute('aria-label', `Highest flow in each complete year from ${years[0].year} to ${years[years.length - 1].year}. The biggest was ${num(best.max)} cubic metres per second in ${best.year}.`);
+    svg.setAttribute('aria-label', TR(`Highest flow in each complete year from ${years[0].year} to ${years[years.length - 1].year}. The biggest was ${num(best.max)} cubic metres per second in ${best.year}.`, `${years[0].year} देखि ${years[years.length - 1].year} सम्म हरेक पूरा वर्षको सबैभन्दा उच्च बहाव। सबैभन्दा ठूलो ${best.year} मा प्रति सेकेन्ड ${num(best.max)} घन मिटर थियो।`));
   }
 
   /* ---------- 6. Case-study rivers compared, each divided by its own typical day (log scale) ---------- */
@@ -404,7 +415,7 @@ const Charts = (() => {
     if (f >= 0) {
       const fx = Math.max(0, x(f) - step / 2);
       el('rect', { x: fx, y: 0, width: w - fx, height: h, class: 'forecast-bg' }, g);
-      text(g, fx + 6, -6, 'Forecast', { class: 'forecast-label' });
+      text(g, fx + 6, -6, TR('Forecast', 'पूर्वानुमान'), { class: 'forecast-label' });
     }
     const ends = [];
     series.forEach(s => {
@@ -430,7 +441,7 @@ const Charts = (() => {
     const ti = base.findIndex(d => d.date === today);
     if (ti >= 0) {
       el('line', { x1: x(ti), x2: x(ti), y1: 0, y2: h, class: 'today-line' }, g);
-      text(g, x(ti) - 4, 10, 'Today', { 'text-anchor': 'end', class: 'axis-label' });
+      text(g, x(ti) - 4, 10, TR('Today', 'आज'), { 'text-anchor': 'end', class: 'axis-label' });
     }
     const cross = el('line', { y1: 0, y2: h, class: 'cross', visibility: 'hidden' }, g);
     const hit = el('rect', { x: 0, y: 0, width: w, height: h, class: 'hit' }, g);
@@ -442,11 +453,11 @@ const Charts = (() => {
         const d = s.days.find(dd => dd.date === base[i].date);
         return { value: d ? `${num(ratio(d, s.median))}×` : '–', label: d ? `${s.name}, ${num(d.flow)} m³/s` : s.name, colour: s.colour };
       });
-      showTip(e, longDate(base[i].date) + (base[i].forecast ? ' (forecast)' : ''), rows);
+      showTip(e, longDate(base[i].date) + (base[i].forecast ? TR(' (forecast)', ' (पूर्वानुमान)') : ''), rows);
     });
     hit.addEventListener('pointerleave', () => { cross.setAttribute('visibility', 'hidden'); hideTip(); });
-    svg.setAttribute('aria-label', 'Both rivers, each shown as a multiple of its own typical day, on a scale that grows by ten at each step. ' +
-      ends.map(e => `${e.name} ends at ${num(e.v)} times its typical day.`).join(' '));
+    svg.setAttribute('aria-label', TR('Both rivers, each shown as a multiple of its own typical day, on a scale that grows by ten at each step. ', 'दुवै नदी, प्रत्येकलाई आफ्नै सामान्य दिनको गुणाका रूपमा, हरेक चरणमा दस गुणा बढ्ने स्केलमा देखाइएको। ') +
+      ends.map(e => TR(`${e.name} ends at ${num(e.v)} times its typical day.`, `${e.name} आफ्नो सामान्य दिनको ${num(e.v)} गुणामा टुङ्गिन्छ।`)).join(' '));
   }
 
   /* ---------- 7. Measured river level at a DHM gauge, with DHM's own lines ---------- */
@@ -455,8 +466,8 @@ const Charts = (() => {
     const m = { t: 20, r: narrow ? 64 : 116, b: 28, l: narrow ? 40 : 52 };
     const { g, w, h } = frame(svg, m);
     if (!readings || readings.length < 2) {
-      text(g, w / 2, h / 2, 'Live river data unavailable.', { 'text-anchor': 'middle', class: 'empty-note' });
-      svg.setAttribute('aria-label', 'Live river data unavailable.');
+      text(g, w / 2, h / 2, TR('Live river data unavailable.', 'प्रत्यक्ष नदी डेटा उपलब्ध छैन।'), { 'text-anchor': 'middle', class: 'empty-note' });
+      svg.setAttribute('aria-label', TR('Live river data unavailable.', 'प्रत्यक्ष नदी डेटा उपलब्ध छैन।'));
       return;
     }
     const t0 = +readings[0].t, t1 = +readings[readings.length - 1].t;
@@ -473,10 +484,10 @@ const Charts = (() => {
     for (let v = Math.ceil(lo / stepV) * stepV; v <= hi; v += stepV) ticks.push(+v.toPrecision(10));
     const y = v => h - ((v - lo) / (hi - lo)) * h;
     yAxis(g, ticks, y, w, v => v.toFixed(stepV < 1 ? (stepV < 0.1 ? 2 : 1) : 0));
-    text(g, -m.l + 2, -8, 'metres', { class: 'axis-label' });
+    text(g, -m.l + 2, -8, TR('metres', 'मिटर'), { class: 'axis-label' });
 
     const rules = [];
-    [[warning, 'rule-high', narrow ? 'Warning' : 'DHM warning'], [danger, 'rule-extreme', narrow ? 'Danger' : 'DHM danger']].forEach(([v, cls, name]) => {
+    [[warning, 'rule-high', narrow ? TR('Warning', 'चेतावनी') : TR('DHM warning', 'DHM चेतावनी')], [danger, 'rule-extreme', narrow ? TR('Danger', 'खतरा') : TR('DHM danger', 'DHM खतरा')]].forEach(([v, cls, name]) => {
       if (v == null) return;
       el('line', { x1: 0, x2: w, y1: y(v), y2: y(v), class: cls }, g);
       rules.push({ y: y(v), name, value: `${v} m` });
@@ -500,12 +511,12 @@ const Charts = (() => {
     const first = Math.ceil((t0 + 5.75 * 3600e3) / (6 * 3600e3)) * 6 * 3600e3 - 5.75 * 3600e3;
     for (let t = first; t <= t1; t += 6 * 3600e3) {
       const n = npt(t), hh = n.getUTCHours();
-      const label = hh === 0 ? n.toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' }) : `${String(hh).padStart(2, '0')}:00`;
+      const label = hh === 0 ? localDate(n, { weekday: 'short', timeZone: 'UTC' }) : `${String(hh).padStart(2, '0')}:00`;
       if (x(t) < 14 || x(t) > w - 14) continue;
       el('line', { x1: x(t), x2: x(t), y1: h, y2: h + 4, class: 'baseline' }, g);
       text(g, x(t), h + 18, label, { 'text-anchor': 'middle', class: 'tick' });
     }
-    text(g, w, h + 18, 'Nepal time', { 'text-anchor': 'end', class: 'axis-label', dy: 0, x: w + (narrow ? 60 : 108) });
+    text(g, w, h + 18, TR('Nepal time', 'नेपाली समय'), { 'text-anchor': 'end', class: 'axis-label', dy: 0, x: w + (narrow ? 60 : 108) });
 
     const cross = el('line', { y1: 0, y2: h, class: 'cross', visibility: 'hidden' }, g);
     const hit = el('rect', { x: 0, y: 0, width: w, height: h, class: 'hit' }, g);
@@ -515,12 +526,14 @@ const Charts = (() => {
       const r = readings.reduce((a, b) => (Math.abs(b.t - tt) < Math.abs(a.t - tt) ? b : a));
       cross.setAttribute('x1', x(r.t)); cross.setAttribute('x2', x(r.t)); cross.setAttribute('visibility', 'visible');
       const n = npt(r.t);
-      showTip(e, `${n.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })}, ${String(n.getUTCHours()).padStart(2, '0')}:${String(n.getUTCMinutes()).padStart(2, '0')} Nepal time`,
-        [{ value: `${r.level.toFixed(2)} m`, label: 'measured level', colour }]);
+      showTip(e, `${localDate(n, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })}, ${String(n.getUTCHours()).padStart(2, '0')}:${String(n.getUTCMinutes()).padStart(2, '0')} ${TR('Nepal time', 'नेपाली समय')}`,
+        [{ value: `${r.level.toFixed(2)} m`, label: TR('measured level', 'नापिएको तह'), colour }]);
     });
     hit.addEventListener('pointerleave', () => { cross.setAttribute('visibility', 'hidden'); hideTip(); });
-    svg.setAttribute('aria-label', `Measured water level over the last 48 hours, from ${Math.min(...levels).toFixed(2)} to ${Math.max(...levels).toFixed(2)} metres. ` +
-      (warning != null ? `DHM warning level ${warning} metres. ` : '') + (danger != null ? `DHM danger level ${danger} metres.` : ''));
+    svg.setAttribute('aria-label', TR(`Measured water level over the last 48 hours, from ${Math.min(...levels).toFixed(2)} to ${Math.max(...levels).toFixed(2)} metres. ` +
+      (warning != null ? `DHM warning level ${warning} metres. ` : '') + (danger != null ? `DHM danger level ${danger} metres.` : ''),
+      `पछिल्ला ४८ घण्टामा नापिएको पानीको तह, ${Math.min(...levels).toFixed(2)} देखि ${Math.max(...levels).toFixed(2)} मिटरसम्म। ` +
+      (warning != null ? `DHM चेतावनी तह ${warning} मिटर। ` : '') + (danger != null ? `DHM खतरा तह ${danger} मिटर।` : '')));
   }
 
   return { flow, rain, seasonal, distribution, annual, compare, gauge, num, hideTip };

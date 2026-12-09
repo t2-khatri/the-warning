@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>The Warning: flood risk dashboard for Nepal</title>
-  <meta name="description" content="The flood risk dashboard from The Warning: river levels against official warning and danger levels, rain, forecasts, 30 years of history and an interactive 3D valley, with the Bagmati and the Trishuli as case studies.">
+  <meta name="description" content="The flood risk dashboard from The Warning: river levels against official warning and danger levels, rain, forecasts, 30 years of history a 3D chart of every flood year, with the Bagmati and the Trishuli as case studies.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
@@ -22,6 +22,7 @@
       <ul>
         <li><a class="nav-prompt" href="index.html">Story</a></li>
         <li><a href="explore.html" aria-current="page">Explore</a></li>
+        <li><a class="nav-lang" href="explore-ne.html" lang="ne" hreflang="ne">नेपाली</a></li>
       </ul>
     </nav>
   </header>
@@ -40,8 +41,17 @@
       <div class="dash-title">
         <p class="back"><a href="index.html">&#8592; Back to the story</a></p>
         <h1>Flood risk dashboard</h1>
-        <p class="lede">How close two case-study rivers are to danger right now, the rain-fed Bagmati in Kathmandu and the glacier-fed Trishuli in Nuwakot, measured against official warning levels and 30 years of their own history.</p>
+        <p class="lede">How close two case-study rivers are to danger right now, the rain-fed Bagmati at Chobhar, just south of Kathmandu, and the glacier-fed Trishuli in Nuwakot, measured against official warning levels and 30 years of their own history.</p>
       </div>
+      <aside class="guide" id="guide" aria-labelledby="guide-title" hidden>
+        <h2 id="guide-title" class="guide-title">New here? Three steps</h2>
+        <ol>
+          <li><b>Pick a river</b> with the switch on the right: the Bagmati floods with rain, the Trishuli with ice.</li>
+          <li><b>Pick a day</b> by tapping the flow chart or dragging the slider under it. The whole page follows.</li>
+          <li><b>Scroll down</b> for 30 years of history, a 3D chart of every flood year and what three floods cost.</li>
+        </ol>
+        <button type="button" class="btn small" id="guide-close">Got it</button>
+      </aside>
       <div class="filters" role="group" aria-label="Dashboard filters">
         <div class="filter">
           <span class="filter-label" id="river-label">River</span>
@@ -98,6 +108,17 @@
     <div class="row-main no-stage">
       <aside class="card status-card" aria-label="Status for the selected day">
         <div id="loading" class="loading" role="status">Loading 30 years of river data…</div>
+        <div class="level-gauge" id="level-gauge" aria-hidden="true">
+          <p class="lg-title">River level</p>
+          <div class="lg-track">
+            <div class="lg-fill" id="lg-fill"></div>
+            <span class="lg-mark" data-k="max"><i></i>Record</span>
+            <span class="lg-mark" data-k="p99"><i></i>Extreme</span>
+            <span class="lg-mark" data-k="p95"><i></i>High</span>
+            <span class="lg-mark" data-k="p50"><i></i>Typical</span>
+          </div>
+          <p class="lg-note">Scale grows by ten at each step</p>
+        </div>
         <div id="status" class="status normal" aria-live="polite">
           <p class="status-title" id="status-title">Loading</p>
           <p class="status-text" id="status-text"></p>
@@ -220,12 +241,86 @@
         <div class="chart-wrap"><svg id="chart-compare" class="chart" role="img" aria-label="Case-study rivers compared chart"></svg></div>
       </section>
     </div>
+    <section class="card peaks3d-card" aria-labelledby="p3-title">
+      <header class="card-head">
+        <div>
+          <h2 id="p3-title">Every flood year in 3D</h2>
+          <p class="card-sub">Each column is the biggest flow of one year, 1997 to 2025, for both rivers. Height is the share of that river's own record, so the red column in each row is its worst year. Drag to turn the chart, scroll to zoom, and hover a column (or tab to the chart and use the arrow keys) to read it.</p>
+        </div>
+        <ul class="legend" aria-label="Legend">
+          <li><span class="key key-bar bag"></span>Bagmati, front row</li>
+          <li><span class="key key-bar tri"></span>Trishuli, back row</li>
+          <li><span class="key key-rec"></span>Record year</li>
+        </ul>
+      </header>
+      <div class="p3-wrap" id="peaks3d">
+        <canvas aria-label="3D chart of the yearly peak flow of both rivers. The same numbers are in the Biggest flow each year chart above."></canvas>
+        <div class="p3-tip" role="presentation" hidden></div>
+        <p class="p3-live visually-hidden" aria-live="polite"></p>
+      </div>
+      <p class="card-sub">The Bagmati's record is 1,314 m³/s on 12 August 2017; the Trishuli's is 924 m³/s on 6 August 2009. The September 2024 Kathmandu flood reached about half the Bagmati record at this model point. Model: GloFAS via Open-Meteo.</p>
+    </section>
+
+    <!-- ===== Impact: what three floods cost, and how much warning each gave ===== -->
+    <section class="impact-section" id="impact" aria-labelledby="impact-title">
+      <h2 id="impact-title" class="section-title">What three floods cost</h2>
+      <p class="impact-lede">A high river is only a number until it reaches people. These are the three floods this project follows. The longer the warning, the more time people had to move.</p>
+      <div class="impact-grid">
+        <article class="impact-card" data-event="2024" data-river="nepal" style="--ev:#F304FF">
+          <p class="impact-when">27 to 29 September 2024</p>
+          <h3>Monsoon rain, Kathmandu and the Bagmati</h3>
+          <p class="impact-warn"><b>3 days</b> of warning before the rain</p>
+          <dl class="impact-stats">
+            <div><dt>Killed across Nepal</dt><dd>224</dd></div>
+            <div><dt>Houses destroyed</dt><dd>5,996</dd></div>
+            <div><dt>Economic loss</dt><dd>Rs 46.68 bn</dd></div>
+          </dl>
+          <button type="button" class="impact-btn" data-event="2024">Show the Bagmati in 2024</button>
+          <p class="impact-src">Sources: <a href="https://www.adrc.asia/view_disaster_en.php?Lang=en&amp;Key=2718">IFRC via ADRC</a>, <a href="https://kathmandupost.com/money/2024/11/08/late-september-rains-inflict-an-estimated-rs46-68-billion-loss-on-nepal">Kathmandu Post, 8 Nov 2024</a></p>
+        </article>
+        <article class="impact-card" data-event="2025" data-river="trishuli" style="--ev:#0000FF">
+          <p class="impact-when">8 July 2025</p>
+          <h3>Glacial lake burst in Tibet, the Bhotekoshi</h3>
+          <p class="impact-warn"><b>No warning</b>: there was no rain to forecast</p>
+          <dl class="impact-stats">
+            <div><dt>Killed</dt><dd>9</dd></div>
+            <div><dt>Missing</dt><dd>19</dd></div>
+            <div><dt>Hydropower plants badly damaged</dt><dd>4</dd></div>
+          </dl>
+          <button type="button" class="impact-btn" data-event="2025">Show the Trishuli in 2025</button>
+          <p class="impact-src">Sources: <a href="https://kathmandupost.com/national/2025/07/09/search-continues-for-19-missing-after-rasuwa-flood-nine-confirmed-dead">Kathmandu Post, 9 Jul 2025</a>, <a href="https://kathmandupost.com/visual-stories/2025/07/10/flood-from-tibet-leaves-trail-of-destruction-in-rasuwa">Kathmandu Post, 10 Jul 2025</a></p>
+        </article>
+        <article class="impact-card" data-event="2026" data-river="trishuli" style="--ev:#0000FF">
+          <p class="impact-when">26 August 2026</p>
+          <h3>Glacier collapse above the Trishuli</h3>
+          <p class="impact-warn"><b>38 minutes</b> from the collapse to the first text alerts</p>
+          <dl class="impact-stats">
+            <div><dt>Killed</dt><dd>1,455+</dd></div>
+            <div><dt>Missing</dt><dd>5,285</dd></div>
+            <div><dt>Houses destroyed</dt><dd>8,317</dd></div>
+          </dl>
+          <button type="button" class="impact-btn" data-event="2026">Show the Trishuli now</button>
+          <p class="impact-src">Sources: <a href="https://www.usnews.com/news/world/articles/2026-10-07/nepal-ends-search-for-thousands-of-flood-victims-as-family-reactions-range-from-anger-to-relief">AP via US News, 7 Oct 2026</a>, <a href="https://kathmandupost.com/national/2026/09/02/nepal-sent-its-disaster-alert-38-minutes-after-the-glacier-collapse-it-wasn-t-enough">Kathmandu Post, 2 Sep 2026</a></p>
+        </article>
+      </div>
+      <figure class="impact-chart" aria-labelledby="impact-cap">
+        <figcaption id="impact-cap">People killed in each flood, drawn to the same scale</figcaption>
+        <ul class="impact-bars">
+          <li style="--v:224;--ev:#F304FF"><span class="ib-label">Sept 2024, rain</span><span class="ib-bar"></span><span class="ib-val">224</span><span class="ib-warn">3 days warning</span></li>
+          <li style="--v:9;--ev:#0000FF"><span class="ib-label">July 2025, lake burst</span><span class="ib-bar"></span><span class="ib-val">9</span><span class="ib-warn">no warning</span></li>
+          <li style="--v:1455;--ev:#0000FF"><span class="ib-label">Aug 2026, glacier</span><span class="ib-bar"></span><span class="ib-val">1,455+</span><span class="ib-warn">38 minutes</span></li>
+        </ul>
+        <p class="impact-note">Counts were made at different times after each flood and the 2024 figure covers all of Nepal, so read them as a sense of scale, not a precise ranking. Warning time is not the only cause: the 2026 flood was also far larger.</p>
+      </figure>
+    </section>
+
     <!-- ===== Two simulations (moved here from simulate.html; each opens full screen) ===== -->
     <section class="sims-section" id="simulations" aria-labelledby="sims-title">
       <div class="sims-intro">
         <p class="sims-pill">Two simulations</p>
         <h2 id="sims-title">Turn it up. Watch who pays.</h2>
         <p class="sims-lede">The story follows a flood from cause to damage. These simulations step back to what sits behind them: industry that earns more the more it burns and dumps, and the heat that burning traps around the planet. Push each one from level 1 to level 5 and watch the cost move off the balance sheet and onto the land, the water and the air.</p>
+        <p class="sims-why">Why are they on a flood dashboard? The charts above show the effect: rivers rising and what they cost. The simulations show the cause upstream of all of it, so you can see both ends of the problem in one place.</p>
       </div>
 
       <div class="sims">
@@ -319,8 +414,13 @@
   </div>
 
   <script src="js/nav.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="data/saved-rivers.js"></script>
   <script src="js/data.js"></script>
   <script src="js/charts.js"></script>
+  <script src="js/vendor/three.min.js"></script>
+  <script src="js/vendor/OrbitControls.js"></script>
+  <script src="js/peaks3d.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

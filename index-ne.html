@@ -21,8 +21,8 @@
     <nav class="site-nav" id="site-nav" aria-label="मुख्य">
       <ul>
         <li><a href="#top" aria-current="page">कथा</a></li>
-        <li><a class="nav-prompt" href="explore.html">ड्यासबोर्ड</a></li>
-        <li><a href="index.html" lang="en" hreflang="en">English</a></li>
+        <li><a class="nav-prompt" href="explore-ne.html">ड्यासबोर्ड</a></li>
+        <li><a class="nav-lang" href="index.html" lang="en" hreflang="en">English</a></li>
       </ul>
     </nav>
   </header>
@@ -263,7 +263,7 @@
         <div class="frag" data-speed="2.2" data-rot="-2" style="--x:38%;--y:16%"><span class="tag">सडक</span>पहिरोले राजमार्ग अवरुद्ध</div>
         <div class="frag field" data-speed="1.1" data-rot="2" style="--x:74%;--y:28%"><span class="tag">तपाईंको क्षेत्र</span><span class="input">नुवाकोट</span></div>
         <div class="frag" data-speed="1.9" data-rot="5" style="--x:10%;--y:36%"><span class="tag">बाढी चेतावनी</span>त्रिशूली नदी</div>
-        <div class="frag" data-speed="0.6" data-rot="-6" style="--x:48%;--y:44%"><span class="tag">विद्यालय</span>अर्को सूचना नआएसम्म बन्द</div>
+        <div class="frag" data-speed="0.6" data-rot="-6" style="--x:22%;--y:54%"><span class="tag">विद्यालय</span>अर्को सूचना नआएसम्म बन्द</div>
         <div class="frag" data-speed="1.4" data-rot="1" style="--x:80%;--y:58%"><span class="tag">भूउपग्रह चित्र</span>हिमताल, एउटै मौसम, १० वर्षको फरकमा</div>
         <div class="frag" data-speed="2.4" data-rot="-3" style="--x:4%;--y:66%"><span class="tag">माटो</span>पानीले भिजेर गलेको</div>
         <div class="frag" data-speed="1" data-rot="4" style="--x:34%;--y:74%"><span class="tag">पूर्वानुमान</span>३ दिनसम्म बहाव बढ्दै</div>
@@ -281,10 +281,15 @@
       <div class="laptop-track" id="laptop-track">
         <div class="laptop-sticky">
           <div class="laptop" aria-hidden="true">
-            <div class="laptop-screen">
-              <svg id="laptop-chart" viewBox="0 0 400 220"></svg>
+            <div class="laptop-lid">
+              <div class="laptop-screen">
+                <span class="laptop-notch"><i></i></span>
+                <svg id="laptop-chart" viewBox="0 0 400 220"></svg>
+                <span class="laptop-glare"></span>
+              </div>
             </div>
-            <div class="laptop-base"></div>
+            <div class="laptop-hinge"></div>
+            <div class="laptop-base"><span class="laptop-lip"></span></div>
             <div class="shadow wide"></div>
           </div>
           <ol class="sentences" id="sentences">
@@ -387,6 +392,7 @@
             <p class="sb-stat"><b>579</b><span>शुक्रबार २८ अगस्टसम्म पुष्टि भएका मृत्यु</span></p>
             <p class="sb-body">पानी र हिलोको पर्खाल जस्तो बाढी उपत्यकाभरि बग्यो। हिमनदी खसेको दुई दिनपछि नेपालको विपद् प्राधिकरणले ५७९ जनाको मृत्यु पुष्टि गर्‍यो, र <strong>झन्डै २,००० जना अझै बेपत्ता थिए।</strong></p>
             <p class="sb-src">स्रोत: <a href="https://pbs.org/newshour/show/devastating-scale-of-himalayan-floods-comes-into-focus-as-rescuers-arrive" target="_blank" rel="noopener">पीबीएस न्युजआवर, नेपालको विपद् प्राधिकरणलाई उद्धृत गर्दै</a></p>
+            <p class="sb-dash"><a href="explore-ne.html?event=2026">ड्यासबोर्डमा तीनवटै बाढी तुलना गर्नुहोस् &rarr;</a></p>
           </article>
           <article class="sb-frame sb-cause">
             <p class="sb-num" aria-hidden="true">02</p>
@@ -507,7 +513,7 @@
       <p class="closing-statement">बाढी नयाँ होइन। बदलिँदै गएको कुरा हो: <strong>हावा कति तातो छ</strong>, <strong>हिउँ कति छिटो पग्लिँदैछ</strong>, <strong>हामी नदीको कति नजिक घर बनाउँछौं</strong>, र <strong>आउँदै गरेको चेतावनी कसले देख्न सक्छ।</strong></p>
       <h2 id="closing-title" class="display">अठतीस मिनेट पाउनुभयो भने तपाईं के गर्नुहुन्छ?</h2>
       <ul class="ctas">
-        <li><a href="explore.html">दुवै नदी तत्काल हेर्नुहोस् <span class="arrow" aria-hidden="true">&#8594;</span></a></li>
+        <li><a href="explore-ne.html">दुवै नदी तत्काल हेर्नुहोस् <span class="arrow" aria-hidden="true">&#8594;</span></a></li>
         <li><a href="#sources">अनुसन्धान र स्रोत पढ्नुहोस् <span class="arrow" aria-hidden="true">&#8594;</span></a></li>
         <li><a href="https://www.dhm.gov.np/">नेपालका आधिकारिक चेतावनी (जल तथा मौसम विज्ञान विभाग) <span class="arrow" aria-hidden="true">&#8594;</span></a></li>
         <li><a href="https://bipadportal.gov.np/">नेपालको विपद् पोर्टल (बिपद) <span class="arrow" aria-hidden="true">&#8594;</span></a></li>
@@ -550,7 +556,7 @@
       <li>SDG targets 13.1, 13.3, 11.5 and 17.18: <a href="https://sdgs.un.org/goals">United Nations, Sustainable Development Goals</a>.</li>
       <li>Animation: GSAP and ScrollTrigger (GreenSock), Lenis (darkroom.engineering). Typefaces: Anton and IBM Plex Sans (SIL Open Font Licence).</li>
     </ul>
-    <p class="footer-nav"><a href="#top">माथि जानुहोस्</a> <a href="#sources">स्रोत</a> <a href="explore.html">नदी हेर्नुहोस्</a> <a href="index.html" lang="en" hreflang="en">English</a></p>
+    <p class="footer-nav"><a href="#top">माथि जानुहोस्</a> <a href="#sources">स्रोत</a> <a href="explore-ne.html">नदी हेर्नुहोस्</a> <a href="index.html" lang="en" hreflang="en">English</a></p>
   </footer>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>

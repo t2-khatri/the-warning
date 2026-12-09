@@ -22,7 +22,7 @@
       <ul>
         <li><a href="#top" aria-current="page">Story</a></li>
         <li><a class="nav-prompt" href="explore.html">Explore</a></li>
-        <li><a href="index-ne.html" lang="ne" hreflang="ne">नेपाली</a></li>
+        <li><a class="nav-lang" href="index-ne.html" lang="ne" hreflang="ne">नेपाली</a></li>
       </ul>
     </nav>
   </header>
@@ -263,7 +263,7 @@
         <div class="frag" data-speed="2.2" data-rot="-2" style="--x:38%;--y:16%"><span class="tag">Road</span>Highway blocked by landslide</div>
         <div class="frag field" data-speed="1.1" data-rot="2" style="--x:74%;--y:28%"><span class="tag">Your area</span><span class="input">Nuwakot</span></div>
         <div class="frag" data-speed="1.9" data-rot="5" style="--x:10%;--y:36%"><span class="tag">Flood alert</span>Trishuli River</div>
-        <div class="frag" data-speed="0.6" data-rot="-6" style="--x:48%;--y:44%"><span class="tag">Schools</span>Closed until further notice</div>
+        <div class="frag" data-speed="0.6" data-rot="-6" style="--x:22%;--y:54%"><span class="tag">Schools</span>Closed until further notice</div>
         <div class="frag" data-speed="1.4" data-rot="1" style="--x:80%;--y:58%"><span class="tag">Satellite image</span>Glacial lake, same season, 10 years apart</div>
         <div class="frag" data-speed="2.4" data-rot="-3" style="--x:4%;--y:66%"><span class="tag">Soil</span>Saturated</div>
         <div class="frag" data-speed="1" data-rot="4" style="--x:34%;--y:74%"><span class="tag">Forecast</span>Flow rising for 3 days</div>
@@ -281,18 +281,23 @@
       <div class="laptop-track" id="laptop-track">
         <div class="laptop-sticky">
           <div class="laptop" aria-hidden="true">
-            <div class="laptop-screen">
-              <svg id="laptop-chart" viewBox="0 0 400 220"></svg>
+            <div class="laptop-lid">
+              <div class="laptop-screen">
+                <span class="laptop-notch"><i></i></span>
+                <svg id="laptop-chart" viewBox="0 0 400 220"></svg>
+                <span class="laptop-glare"></span>
+              </div>
             </div>
-            <div class="laptop-base"></div>
+            <div class="laptop-hinge"></div>
+            <div class="laptop-base"><span class="laptop-lip"></span></div>
             <div class="shadow wide"></div>
           </div>
           <ol class="sentences" id="sentences">
-            <li>Rain falls on the hills above the valley.</li>
-            <li>Gauges on the ground and satellites in orbit measure it.</li>
-            <li>A computer model turns that rain into a forecast of river flow.</li>
-            <li>The forecast crosses a line the river rarely reaches.</li>
-            <li>An alert goes out, days before the water arrives.</li>
+            <li><strong>Rain falls</strong> on the hills above the valley.</li>
+            <li>Gauges on the ground and <strong>satellites in orbit</strong> measure it.</li>
+            <li>A computer model turns that rain into <strong>a forecast of river flow</strong>.</li>
+            <li>The forecast crosses <strong>a line the river rarely reaches</strong>.</li>
+            <li><strong>An alert goes out</strong>, days before the water arrives.</li>
           </ol>
         </div>
       </div>
@@ -387,6 +392,7 @@
             <p class="sb-stat"><b>579</b><span>confirmed dead by Friday 28 August</span></p>
             <p class="sb-body">A wall of water and mud tore down the valley. Two days after the collapse, Nepal's disaster authority had confirmed 579 deaths, and <strong>nearly 2,000 people were still missing.</strong></p>
             <p class="sb-src">Source: <a href="https://pbs.org/newshour/show/devastating-scale-of-himalayan-floods-comes-into-focus-as-rescuers-arrive" target="_blank" rel="noopener">PBS NewsHour, citing Nepal's disaster authority</a></p>
+            <p class="sb-dash"><a href="explore.html?event=2026">Compare all three floods on the dashboard &rarr;</a></p>
           </article>
           <article class="sb-frame sb-cause">
             <p class="sb-num" aria-hidden="true">02</p>
