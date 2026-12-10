@@ -133,8 +133,8 @@
   // Each screen is a simple cross-section of the valley with the water at a given height.
   const screens = [
     // river: each river's colour (Bagmati magenta, Trishuli blue). colour: the risk scale (green normal, yellow high, red danger).
-    { mountain: true, water: 318, title: T('Bagmati', 'बागमती'), status: T('Normal flow', 'सामान्य बहाव'), colour: '#00FF00', rain: false, river: '#F304FF' },
-    { mountain: true, water: 262, title: T('Bagmati, 28 Sep 2024', 'बागमती, २८ सेप्टेम्बर २०२४'), status: T('2.2 m above danger mark', 'खतराको तहभन्दा २.२ मि. माथि'), colour: '#FFFF00', rain: true, river: '#F304FF' },
+    { mountain: true, water: 318, title: T('Bagmati', 'बागमती'), status: T('Normal flow', 'सामान्य बहाव'), colour: '#00FF00', rain: false, river: '#EC04F8' },
+    { mountain: true, water: 262, title: T('Bagmati, 28 Sep 2024', 'बागमती, २८ सेप्टेम्बर २०२४'), status: T('2.2 m above danger mark', 'खतराको तहभन्दा २.२ मि. माथि'), colour: '#FFFF00', rain: true, river: '#EC04F8' },
     // Trishuli: a gorge river below snow peaks (snow: true draws white caps on the valley sides).
     { mountain: true, water: 320, title: T('Trishuli', 'त्रिशूली'), status: T('Normal flow', 'सामान्य बहाव'), colour: '#00FF00', rain: false, river: '#0000FF', snow: true },
     { mountain: true, water: 248, title: T('Trishuli, July 2025', 'त्रिशूली, जुलाई २०२५'), status: T('Glacial lake burst upstream', 'माथि हिमताल फुट्यो'), colour: '#FF0000', rain: false, river: '#0000FF', snow: true }

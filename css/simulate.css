@@ -9,7 +9,7 @@
   --ink: #000000;        /* Deep ink: text and headings */
   --dim: #4D4D4D;        /* Slate: captions, labels */
   --line: #D9D9D9;       /* Mist: borders and dividers */
-  --avon: #0000FF;       /* Atlantic blue: focus outline */
+  --focus-ring: #0000FF; /* blue: keyboard focus outline */
   --device: #000000;     /* Night river: behind the preview pictures */
   --display: "Anton", "Arial Narrow", Impact, sans-serif;
   --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -27,7 +27,7 @@ body {
 a { color: var(--ink); text-underline-offset: 3px; }
 strong { font-weight: 600; }
 p { margin: 0 0 1rem; }
-:focus-visible { outline: 3px solid var(--avon); outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 1rem; top: 4rem; z-index: 50; background: var(--ink); color: var(--paper); padding: 0 1rem; display: inline-flex; align-items: center; min-height: 44px; }
 

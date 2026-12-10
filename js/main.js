@@ -26,7 +26,7 @@ const LEVELS = [
   { name: TR('Unusually high', 'असामान्य रूपमा उच्च'), cls: 'high' },
   { name: TR('Extreme', 'अत्यधिक'), cls: 'extreme' }
 ];
-const RIVER_COLOURS = { nepal: '#F304FF', trishuli: '#0000FF' }; // validated pair (see style.css)
+const RIVER_COLOURS = { nepal: '#EC04F8', trishuli: '#0000FF' }; // validated pair (see style.css)
 const SHORT_NAMES = { nepal: TR('Bagmati', 'बागमती'), trishuli: TR('Trishuli', 'त्रिशूली') };
 
 // The 3D valley was taken off the dashboard (7 Dec 2026). This stand-in keeps the rest of the code

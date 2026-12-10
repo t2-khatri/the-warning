@@ -13,7 +13,7 @@
   --line: #D9D9D9;      /* Line: card borders */
   --grid: #D9D9D9;      /* one step off the surface: gridlines and axes */
   --link: #0016ff;      /* links, pressed buttons and the notice bar, same as the story's --accent */
-  --bag: #F304FF;       /* Bagmati mark colour */
+  --bag: #EC04F8;       /* Bagmati mark colour, same as the story --bagmati (3.1:1) */
   --tri: #0000FF;       /* Trishuli mark colour */
   --river: var(--bag);  /* the selected river's colour (main.js sets data-river) */
   --river-text: #000000;
@@ -370,7 +370,7 @@ th { font-size: var(--fs-label); letter-spacing: 0.06em; text-transform: upperca
 .p3-wrap canvas:active { cursor: grabbing; }
 .p3-wrap canvas:focus-visible { outline: 3px solid var(--link); outline-offset: -3px; }
 .p3-tip { position: absolute; max-width: 210px; padding: .55rem .7rem; background: #fff; color: #000; border: 1px solid #000; border-radius: 8px; font-size: .85rem; line-height: 1.35; pointer-events: none; box-shadow: 0 4px 14px rgba(0,0,0,.12); }
-.key-bar.bag { background: #F304FF; }
+.key-bar.bag { background: #EC04F8; }
 .key-bar.tri { background: #0000FF; }
 .key-rec { width: 12px; height: 12px; background: #B00000; border-radius: 3px 3px 0 0; }
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

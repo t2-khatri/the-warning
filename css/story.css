@@ -14,8 +14,8 @@
   --accent: #0016ff;     /* emphasis uses ink; colour is kept for rivers and risk */
   --focus: #0000FF;      /* blue: keyboard focus outline */
   --trishuli: #0000FF;   /* River Blue: Trishuli River, 5.3:1 on Sky Mist */
-  --bagmati: #F304FF;    /* Deep Navy: Bagmati lines and fills */
-  --bagmati-text: ##AA3939; /* Deep Navy: Bagmati text */
+  --bagmati: #EC04F8;    /* magenta: Bagmati lines and fills, 3.1:1 on #fcf2b8 (WCAG needs 3:1 for graphics); #F304FF was 2.95:1 */
+  --bagmati-text: #AA3939; /* dark magenta-red: Bagmati text, 5.5:1 on #fcf2b8 */
   --risk-low: #FFFFB3; --risk-mod: #00FF00; --risk-high: #FFFF00; --risk-severe: #FF0000;
   --device: #000000;     /* Deep Navy: phone and laptop screens */
   --display: "Anton", "Arial Narrow", Impact, sans-serif;
