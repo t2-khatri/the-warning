@@ -31,10 +31,11 @@
   </main>
 
   <!-- The same library URLs as the real pages, so a broken CDN link shows up here -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script src="js/vendor/three.min.js"></script>
+  <script src="js/vendor/gsap.min.js"></script>
+  <script src="js/vendor/ScrollTrigger.min.js"></script>
+  <script src="js/vendor/lenis.min.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/data.js"></script>
   <script>
     const rows = [];
@@ -69,8 +70,8 @@
       rows.length = 0; tbody.innerHTML = '';
       document.getElementById('summary').textContent = 'Running…';
 
-      await check('Three.js library', async () => window.THREE ? ['pass', `Loaded, revision ${THREE.REVISION}`] : ['fail', 'Did not load from cdnjs']);
-      await check('GSAP and ScrollTrigger', async () => (window.gsap && window.ScrollTrigger) ? ['pass', `GSAP ${gsap.version}`] : ['fail', 'Did not load from cdnjs']);
+      await check('Three.js library', async () => window.THREE ? ['pass', `Loaded, revision ${THREE.REVISION}`] : ['fail', 'Did not load from js/vendor']);
+      await check('GSAP and ScrollTrigger', async () => (window.gsap && window.ScrollTrigger) ? ['pass', `GSAP ${gsap.version}`] : ['fail', 'Did not load from js/vendor']);
       await check('Lenis smooth scrolling', async () => window.Lenis ? ['pass', 'Loaded'] : ['warn', 'Did not load; the story still works with normal scrolling']);
       await check('Temperature data for the warming stripes', async () => {
         const res = await fetch('data/temperature.json');

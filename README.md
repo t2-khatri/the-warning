@@ -44,6 +44,10 @@ The site has three pages:
 
 **Educational demonstration only. Not an official warning service.**
 
+## Design in Figma
+
+The design was changed and tracked in Figma alongside the code: https://www.figma.com/design/grqVL9L0HAusLVzPBwObsS/Two-Rivers--One-Climate?node-id=9-18
+
 ## Concept
 
 - **SDGs:** 13 Climate Action (targets 13.1 and 13.3), 11 Sustainable Cities and Communities (11.5), 17 Partnerships for the Goals (17.18, open data). Explained on the site in the "goals behind this project" chapter of the story.

@@ -194,3 +194,28 @@ Say clearly which tests the AI ran and which you ran yourself.
 | "← All simulations" link | Fits in the top-left panel on phones; returns to `simulate.html` |
 
 **Still yours to run:** open both simulations on your own phone and laptop; check they run smoothly and the sound works.
+
+## Final week tests (AI, 7 to 11 December 2026)
+
+Run in an automated Chromium browser at 1440 × 900 and 390 × 844, on the English and Nepali Story and Explore pages and both simulations.
+
+| Test | Before | After |
+|---|---|---|
+| Bagmati data point checked against the GloFAS grid | Small stream, Sept 2024 flood showed 112 m³/s | Chobhar, flood shows about 705 m³/s |
+| Body text contrast, red on yellow | #FF0000, 3.5:1 (fails 4.5:1) | #B00000, 6.5:1 |
+| Graphic contrast, Bagmati line | #F304FF, 2.95:1 (fails 3:1) | #EC04F8, 3.1:1 |
+| Frame rate while scrolling the river scene | About 27 fps | About 38 fps |
+| Bagmati colour on toggle, big number and labels | Missing because of a `##AA3939` typo | Showing |
+| Live data blocked on purpose | n/a | Dashboard shows saved 7 Dec data with a note explaining it |
+| JavaScript errors, all pages, both sizes (11 Dec) | n/a | None |
+| Broken local links or file-name case mistakes (11 Dec) | n/a | None |
+| Sideways scrolling on phone (11 Dec) | n/a | None |
+| Phone menu | Opened below the bottom of the screen | Fixed |
+| Story libraries (11 Dec) | GSAP, ScrollTrigger and Lenis loaded from CDNs | Saved in `js/vendor/` |
+
+Not yet done:
+
+- user test with three to five people (see section 4)
+- Lighthouse and axe rerun on the new colours
+- check in real Safari and Firefox and on my own phone, including the Google fonts
+- Nepali speaker to read the Nepali pages

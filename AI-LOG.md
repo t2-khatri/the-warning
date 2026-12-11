@@ -60,7 +60,7 @@ The brief asks for transparent documentation of AI use, with evidence of prompts
 ## 2026-11-30 — Bubble animation intro page
 **Task:** Create animated bubble intro for the flood-risk dashboard data points.
 
-**Created:** `bubble.html` — standalone animated intro page  
+**Created:** `bubble.html` (now kept as an early prototype in `evidence/prototypes/bubble-intro.html`) — standalone animated intro page  
 **What it does:**
 - 10 data-point "bubbles" (Rain Gauge, River Level, Road, Schools, Flood Alert, Your Area, Satellite Image, Soil, Forecast, Message) each pop in with a spring bounce animation, staggered 120ms apart
 - Bubbles float gently with a drift keyframe animation (offset delays so they move out of sync)
@@ -71,3 +71,19 @@ The brief asks for transparent documentation of AI use, with evidence of prompts
 - Headline "Every flood is data first." fades in after all bubbles have appeared
 
 **Tools:** Vanilla JS + CSS animations only (no dependencies)
+
+## 7 to 11 December 2026: final week
+
+Fill in the "What I checked, changed or rejected" column yourself before submitting.
+
+| Date | My prompt (short) | What the AI produced | What I checked, changed or rejected | Evidence |
+|---|---|---|---|---|
+| 7 Dec | Write a research report that checks the site against the brief and marking criteria | Research report in Claude Docs with UWE Harvard references and a chart-by-chart table of real versus illustrative data. It found five problems: GitHub behind my files, Bagmati on the wrong river, red text failing contrast, "official" levels overclaimed, old Avon notes | TODO | Research report (Claude Docs) |
+| 7 Dec | Combine Explore and Simulate into one Explore page | Menu cut to Story and Explore, simulations moved inside Explore, `simulate.html` now forwards there, 3D valley removed from the dashboard | TODO | Commit da4f554 |
+| 7 Dec | Fix the Bagmati data, the red text and the lag in the river scene | Tested 20 grid points and moved the Bagmati to Chobhar (27.675, 85.275): Sept 2024 peak now about 705 m³/s instead of 112. Red changed from #FF0000 to #B00000 (3.5:1 to 6.5:1). Blur replaced with gradients and off-screen animation paused (about 27 to 38 fps) | TODO | Commit 9406f44 |
+| 7 to 9 Dec | Improve the dashboard against the marking criteria | Saved 30 years of real GloFAS and Open-Meteo data as a fallback (`data/saved-rivers.js`), Three.js chart of every flood year (`js/peaks3d.js`), "What three floods cost" section, event links, river gauge, first-visit guide | TODO | Commit 62de976 |
+| 9 Dec | New animations, a better menu and the Nepali dashboard | Card burst and line animation, MacBook-style laptop, "Warning" title with rising water, bigger menu with a नेपाली button, phone menu fix, full Nepali dashboard (`explore-ne.html`, `js/i18n.js`) | TODO: Nepali text was machine-translated, get it checked | Commit 62de976 |
+| 10 Dec | Fix the missing Bagmati colour and the dashboard wording | Fixed the `##AA3939` CSS typo, Bagmati magenta #F304FF to #EC04F8 (2.95:1 to 3.1:1), "official warning levels" changed to "model-based" in English and Nepali, footer date, leftover Avon variable removed | TODO | Commit 7a10124 |
+| 11 Dec | Check the site is ready to submit and make the last fixes | Saved GSAP, ScrollTrigger and Lenis inside `js/vendor/` so the story no longer depends on outside servers, pointed `check.html` at the saved libraries, fixed the first-visit guide wording for phones, moved the old bubble page into `evidence/prototypes/` | TODO | This commit |
+
+Design changes were made and tracked in Figma alongside the code: https://www.figma.com/design/grqVL9L0HAusLVzPBwObsS/Two-Rivers--One-Climate?node-id=9-18
