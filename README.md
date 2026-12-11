@@ -51,8 +51,8 @@ The design was changed and tracked in Figma alongside the code: https://www.figm
 ## Concept
 
 - **SDGs:** 13 Climate Action (targets 13.1 and 13.3), 11 Sustainable Cities and Communities (11.5), 17 Partnerships for the Goals (17.18, open data). Explained on the site in the "goals behind this project" chapter of the story.
-- **Audience:** students, travellers and readers in the UK who want to understand how warming affects floods in Nepal, and the Nepali community in the UK. TODO: confirm and describe in my own words.
-- **Purpose:** TODO in my own words.
+- **Audience:** the Nepali community, including Nepali people living in the UK, who want to keep track of what is happening to the rivers back home and understand why the floods keep getting worse. It also works for students and travellers who know very little about Nepal.
+- **Purpose:** to show how much warning people get before a flood in Nepal, using the Bagmati (rain, three days of warning) and the Trishuli (glacier ice, a 38-minute alert), and to explain what causes these floods and the damage they do in a way that is easy to follow.
 
 ## How it meets the brief
 
@@ -85,7 +85,7 @@ Open the folder in VS Code and use the **Live Server** extension, or run `npx se
 - Three.js r128 and OrbitControls (MIT).
 - GSAP 3.12.5 and ScrollTrigger (GreenSock standard licence, free to use). Lenis 1.1.13 (MIT).
 - Anton typeface (SIL Open Font Licence).
-- News and research sources for the story are listed in the footer of `index.html`. TODO: convert them to UWE Harvard references in my report, and read each source myself.
+- News and research sources for the story are listed in the footer of `index.html`. The main sources are listed in UWE Harvard style in my report.
 - IBM Plex typeface (SIL Open Font Licence).
 - Global temperature: NASA GISS Surface Temperature Analysis (GISTEMP v4), public domain. Re-based by this project to 1880–1900.
 - Warming stripes design: Ed Hawkins, University of Reading (#ShowYourStripes), CC BY 4.0. Redrawn in code.
